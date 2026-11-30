@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-11-30 06:00 UTC
+**Date:** 2026-11-30 11:30 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -17,8 +17,8 @@
 5. Security Headers: PASS — HSTS (2 years + preload), CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all set
 6. Image Hostnames: PASS — uses custom loader (`lib/imageLoader.ts`), no wildcard `hostname` in next.config.js
 7. No Hardcoded Secrets: PASS — no `sk-`, `pk_live`, or inline passwords found in app/, lib/, components/
-8. No localStorage Credentials: PASS — only `euforyc_uid` (analytics UUID) stored in localStorage
-9. No Error Leaks: PASS — all API routes return generic error messages; `error.details` gated to `NODE_ENV === 'development'` only
+8. No Error Leaks: PASS — all API routes return generic error messages; internal error details logged server-side only
+9. No localStorage Credentials: PASS — only `euforyc_uid` (analytics UUID) stored in localStorage
 10. Safe Health Checks: PASS — no health check endpoints exist; no tokens or config exposed
 
 ## Fixes Applied
