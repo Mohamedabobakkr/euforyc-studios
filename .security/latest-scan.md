@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-11-29 11:30 UTC
+**Date:** 2026-11-30 06:00 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -10,16 +10,16 @@
 - Low: 0
 
 ## Code Security Checks
-1. SSRF Protection: PASS — validateSquarePath() blocks `../`, `//`, `\\` and enforces safe-character allowlist
-2. API Auth: PASS — orders and update-order routes call authenticateBarista() (HMAC-SHA256 signed HttpOnly cookie); reject 401 on failure
-3. Webhook Signatures: PASS — HMAC-SHA256 verification with constant-time comparison; fails closed (500) when key missing; rejects 403 on invalid
-4. Input Validation: PASS — orderId/fulfillmentUid validated with `^[a-zA-Z0-9_-]+$`; create-order caps items/quantities/lengths; enquiry uses zod schema + 20KB body cap
-5. Security Headers: PASS — HSTS (2yr, preload), CSP, X-Frame-Options (SAMEORIGIN), X-Content-Type-Options (nosniff), Referrer-Policy, Permissions-Policy all set; X-Powered-By disabled
-6. Image Hostnames: PASS — custom loader used, no remotePatterns or hostname wildcards in next.config.js
-7. No Hardcoded Secrets: PASS — no sk-, pk_live, sk_live, sk_test, pk_test, or hardcoded credentials found in app/lib/components
-8. No localStorage Credentials: PASS — only stores euforyc_uid (random analytics UUID), no tokens or passwords
-9. No Error Leaks: PASS — all API routes return generic messages to clients; error.details in Momence routes gated behind NODE_ENV=development; enquiry error reasons logged server-side only
-10. Safe Health Checks: PASS — no health/status/ping endpoints exist; no endpoints expose tokens or internal config
+1. SSRF Protection: PASS — `validateSquarePath()` blocks `..`, `//`, `\\` and enforces strict regex allowlist
+2. API Auth: PASS — both `/api/sips/orders` and `/api/sips/update-order` call `authenticateBarista()` with HttpOnly session cookies
+3. Webhook Signatures: PASS — fails closed (returns 500 when `SQUARE_WEBHOOK_SIGNATURE_KEY` missing); HMAC-SHA256 with constant-time comparison
+4. Input Validation: PASS — order IDs validated with `/^[a-zA-Z0-9_-]+$/`; missing fields return 400
+5. Security Headers: PASS — HSTS (2 years + preload), CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all set
+6. Image Hostnames: PASS — uses custom loader (`lib/imageLoader.ts`), no wildcard `hostname` in next.config.js
+7. No Hardcoded Secrets: PASS — no `sk-`, `pk_live`, or inline passwords found in app/, lib/, components/
+8. No localStorage Credentials: PASS — only `euforyc_uid` (analytics UUID) stored in localStorage
+9. No Error Leaks: PASS — all API routes return generic error messages; `error.details` gated to `NODE_ENV === 'development'` only
+10. Safe Health Checks: PASS — no health check endpoints exist; no tokens or config exposed
 
 ## Fixes Applied
 - None needed
