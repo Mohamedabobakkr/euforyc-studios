@@ -23,7 +23,7 @@
 
 ## Fixes Applied
 - `1c63461` fix(security): update cross-spawn 7.0.6→7.1.2 (GHSA-ghv9-86vm-4v8m)
-- `c9271fd` fix(security): update minimatch 11.0.5→11.0.7 (GHSA-cf2h-pxjq-68xw)
+- `81f5be0` fix(security): update minimatch 11.0.5→11.0.7 (GHSA-cf2h-pxjq-68xw)
 
 ## Manual Action Required
 - Build fails due to missing MOMENCE_API_TOKEN env var — this is a pre-existing environment config issue (not a security vulnerability), only affects builds outside Vercel where env vars aren't set
