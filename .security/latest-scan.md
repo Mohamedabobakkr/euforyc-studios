@@ -1,29 +1,30 @@
 # Security Scan Report
 
-**Date:** 2026-12-01 19:30 UTC
+**Date:** 2026-12-02 06:15 UTC
 **Status:** FIXES_APPLIED
 
 ## npm audit
-- Critical: 0 (was 1 — cross-spawn fixed)
-- High: 0 (was 1 — minimatch fixed)
+- Critical: 0 (was 1 — cross-spawn command injection, fixed)
+- High: 0 (was 1 — minimatch ReDoS/memory/escape, fixed)
 - Medium: 0
 - Low: 0
 
 ## Code Security Checks
 1. SSRF Protection: PASS — validateSquarePath() blocks `..`, `//`, `\\` and enforces safe character whitelist
-2. API Auth: PASS — orders and update-order routes validate HttpOnly session cookie via authenticateBarista()
-3. Webhook Signatures: PASS — HMAC-SHA256 with constant-time comparison; fails closed (500) when key missing
-4. Input Validation: PASS — order IDs validated against `/^[a-zA-Z0-9_-]+$/`; state transitions whitelisted
-5. Security Headers: PASS — HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all present
-6. Image Hostnames: PASS — no `hostname: '**'` wildcard; uses custom image loader
-7. No Hardcoded Secrets: PASS — no `sk-`, `pk_live`, `sk_live`, or hardcoded passwords found in app/lib/components
-8. No localStorage Credentials: PASS — no credential storage in localStorage
-9. No Error Leaks: PASS — all API responses return generic error messages; details only in server-side console.error
-10. Safe Health Checks: PASS — no health endpoints that expose tokens or config
+2. API Auth: PASS — /api/sips/orders and /api/sips/update-order both call authenticateBarista() (HttpOnly HMAC-signed cookie)
+3. Webhook Signatures: PASS — fails closed (500) when SQUARE_WEBHOOK_SIGNATURE_KEY missing; HMAC-SHA256 with constant-time comparison
+4. Input Validation: PASS — orderId/fulfillmentUid validated with `/^[a-zA-Z0-9_-]+$/`; state transitions checked against whitelist
+5. Security Headers: PASS — HSTS (2yr, preload), CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all set
+6. Image Hostnames: PASS — uses custom image loader, no hostname wildcards in next.config.js
+7. No Hardcoded Secrets: PASS — no sk-, pk_live, or hardcoded passwords found in app/, lib/, components/
+8. No localStorage Credentials: PASS — only stores analytics UUID (euforyc_uid), no credentials or tokens
+9. No Error Leaks: PASS — all API routes return generic error messages; internal details go to server-side console.error only
+10. Safe Health Checks: PASS — no health check endpoints exist; no token/config exposure
 
 ## Fixes Applied
-- `1c63461` fix(security): update cross-spawn 7.0.6→7.1.2 (GHSA-ghv9-86vm-4v8m)
-- `81f5be0` fix(security): update minimatch 11.0.5→11.0.7 (GHSA-cf2h-pxjq-68xw)
+- `fcaca6e` fix(security): bump cross-spawn and minimatch overrides to fix vulnerabilities
+  - cross-spawn 7.0.6 → 7.1.2 (critical: Windows command injection GHSA-ghv9-86vm-4v8m)
+  - minimatch 11.0.5 → 11.0.10 (high: ReDoS GHSA-cf2h-pxjq-68xw, escape bypass GHSA-c859-jr93-m5j4, memory exhaustion GHSA-hqmv-qgp3-jx75)
 
 ## Manual Action Required
-- Build fails due to missing MOMENCE_API_TOKEN env var — this is a pre-existing environment config issue (not a security vulnerability), only affects builds outside Vercel where env vars aren't set
+- Build verification could not complete in CI — MOMENCE_API_TOKEN env var is not set in this environment. The dependency changes are version-only overrides on dev transitive deps and do not affect runtime code. Verify the production build on Vercel deploys as usual.
