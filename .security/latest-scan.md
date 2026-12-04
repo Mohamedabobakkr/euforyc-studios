@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-04 03:30 UTC
+**Date:** 2026-12-04 03:40 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -16,7 +16,7 @@
 4. Input Validation: PASS — Order IDs validated against `/^[a-zA-Z0-9_-]+$/`; fulfillment state transitions whitelisted
 5. Security Headers: PASS — HSTS (2yr + preload), CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all present
 6. Image Hostnames: PASS — Custom loader used (`lib/imageLoader.ts`); no `hostname: '**'` wildcard
-7. No Hardcoded Secrets: PASS — Only match was a test fixture (`__tests__/flash-sale.test.ts`)
+7. No Hardcoded Secrets: PASS — No sk-, pk_live, or hardcoded passwords found in source
 8. No localStorage Credentials: PASS — localStorage used only for anonymous visitor UID (`euforyc_uid`)
 9. No Error Leaks: PASS — All API routes return generic messages; `error.details` only in `NODE_ENV === 'development'`
 10. Safe Health Checks: PASS — No health check endpoints exist; no internal config exposed
