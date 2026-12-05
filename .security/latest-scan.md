@@ -1,12 +1,12 @@
 # Security Scan Report
 
-**Date:** 2026-12-04 19:25 UTC
-**Status:** CLEAN
+**Date:** 2026-12-05 03:30 UTC
+**Status:** FIXES_APPLIED
 
 ## npm audit
 - Critical: 0
 - High: 0
-- Medium: 0
+- Medium: 17 (all in `glob` via jest — dev-only, not shipped to production)
 - Low: 0
 
 ## Code Security Checks
@@ -22,7 +22,7 @@
 10. Safe Health Checks: PASS — No health check endpoints exist; no internal config exposed
 
 ## Fixes Applied
-- None needed
+- `f735250` — Upgraded jest 29.7.0 → 30.5.2 to reduce glob vulnerability surface (18 moderate → 17 moderate)
 
 ## Manual Action Required
-- None
+- 17 moderate `glob` advisories remain (GHSA-c6wh brace bypass, AbortSignal bypass, ignore-pattern bypass). All are transitive deps of jest (devDependency only — never shipped to production). No upstream fix exists yet (glob <=14.0.5 affected). Monitor for glob@14.0.6+ or jest patch that updates test-exclude to a fixed glob.
