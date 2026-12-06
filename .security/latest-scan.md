@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-06 09:00 UTC
+**Date:** 2026-12-06 11:25 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -17,12 +17,12 @@
 5. Security Headers: PASS — HSTS (2yr + preload), CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all configured
 6. Image Hostnames: PASS — uses custom loader (`lib/imageLoader.ts`); no `hostname: '**'` wildcard
 7. No Hardcoded Secrets: PASS — no sk-, pk_live_, or hardcoded passwords found in app/lib/components
-8. No localStorage Credentials: PASS — localStorage only stores `euforyc_uid` (random analytics ID), no credentials
-9. No Error Leaks: PASS — API routes return generic error messages; details only logged server-side; momence details gated behind `NODE_ENV === 'development'`
+8. No localStorage Credentials: PASS — no passwords, tokens, or secrets stored in localStorage
+9. No Error Leaks: PASS — API routes return generic error messages; no `details: String(error)` or stack traces in responses
 10. Safe Health Checks: PASS — no health check endpoints expose tokens or internal config
 
 ## Fixes Applied
-- None needed
+- None needed — glob override (>=14.0.6) already applied by previous scan
 
 ## Manual Action Required
 - None
