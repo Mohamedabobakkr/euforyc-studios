@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-06 19:24 UTC
+**Date:** 2026-12-07 03:24 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -18,7 +18,7 @@
 6. Image Hostnames: PASS — uses custom loader (`lib/imageLoader.ts`); no `hostname: '**'` wildcard
 7. No Hardcoded Secrets: PASS — no sk-, pk_live_, or hardcoded passwords found in app/lib/components
 8. No localStorage Credentials: PASS — no passwords, tokens, or secrets stored in localStorage
-9. No Error Leaks: PASS — API routes return generic error messages; no `details: String(error)` or stack traces in responses
+9. No Error Leaks: PASS — API routes return generic error messages; Momence error details only exposed in development mode
 10. Safe Health Checks: PASS — no health check endpoints expose tokens or internal config
 
 ## Fixes Applied
