@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-07 11:24 UTC
+**Date:** 2026-12-07 03:30 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -10,16 +10,16 @@
 - Low: 0
 
 ## Code Security Checks
-1. SSRF Protection: PASS — `validateSquarePath()` blocks `..`, `//`, `\\` and enforces safe character allowlist
-2. API Auth: PASS — both `/api/sips/orders` and `/api/sips/update-order` use `authenticateBarista()` with HttpOnly session cookie
-3. Webhook Signatures: PASS — HMAC-SHA256 verified with constant-time comparison; returns 500 when key missing (fail-closed)
-4. Input Validation: PASS — orderId and fulfillmentUid validated against `/^[a-zA-Z0-9_-]+$/`; state transitions validated
-5. Security Headers: PASS — HSTS (2yr + preload), CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all configured
-6. Image Hostnames: PASS — uses custom loader (`lib/imageLoader.ts`); no `hostname: '**'` wildcard
-7. No Hardcoded Secrets: PASS — no sk-, pk_live_, or hardcoded passwords found in app/lib/components
-8. No localStorage Credentials: PASS — no passwords, tokens, or secrets stored in localStorage
-9. No Error Leaks: PASS — API routes return generic error messages; Momence error details only exposed in development mode
-10. Safe Health Checks: PASS — no health check endpoints expose tokens or internal config
+1. SSRF Protection: PASS — `validateSquarePath()` in lib/square.ts blocks `..`, `//`, `\\` and enforces `^\/[a-zA-Z0-9/_-]+$` on the path portion
+2. API Auth: PASS — `/api/sips/orders` and `/api/sips/update-order` both call `authenticateBarista()` (HttpOnly session cookie); reject 401 on failure
+3. Webhook Signatures: PASS — `/api/sips/webhook` verifies HMAC-SHA256 with constant-time comparison; returns 500 when `SQUARE_WEBHOOK_SIGNATURE_KEY` is missing (fail-closed)
+4. Input Validation: PASS — `update-order` validates orderId/fulfillmentUid with `^[a-zA-Z0-9_-]+$`; `create-order` sanitizes lengths and caps quantities; state transitions validated
+5. Security Headers: PASS — HSTS (2-year, includeSubDomains, preload), CSP, X-Frame-Options (SAMEORIGIN), X-Content-Type-Options (nosniff), Referrer-Policy, Permissions-Policy all configured in next.config.js
+6. Image Hostnames: PASS — no `hostname: '**'` wildcard; custom loader (`lib/imageLoader.ts`) with pre-sized static files
+7. No Hardcoded Secrets: PASS — no `sk-`, `pk_live`, or hardcoded passwords found in app/, lib/, or components/
+8. No localStorage Credentials: PASS — only `euforyc_uid` (anonymous visitor ID) in localStorage; no tokens, passwords, or secrets
+9. No Error Leaks: PASS — all API routes return generic messages to clients; `error.details` gated behind `NODE_ENV === 'development'` in Momence routes; enquiry route logs internally but returns only "Enquiry could not be delivered"
+10. Safe Health Checks: PASS — no health-check endpoints exist; no internal config or tokens exposed
 
 ## Fixes Applied
 - None needed
