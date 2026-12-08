@@ -23,7 +23,7 @@ export const SEVEN_NAME = 'The Euforyc Seven';
 // The Momence checkout link. Paste it between quotes in place of null:
 //   export const SEVEN_CHECKOUT_URL: string | null = 'https://momence.com/m/000000';
 // ---------------------------------------------------------------------------
-export const SEVEN_CHECKOUT_URL: string | null = null;
+export const SEVEN_CHECKOUT_URL: string | null = 'https://momence.com/m/1000761';
 
 /** True while the checkout link is still missing */
 export const SEVEN_HAS_PLACEHOLDERS = !SEVEN_CHECKOUT_URL;

@@ -25,9 +25,9 @@ export const RESET_NAME = 'The Euforyc Reset';
 //   export const RESET_CHECKOUT_URL: string | null = 'https://momence.com/m/000000';
 // ---------------------------------------------------------------------------
 /** The Reset, £359 */
-export const RESET_CHECKOUT_URL: string | null = null;
+export const RESET_CHECKOUT_URL: string | null = 'https://momence.com/m/1000763';
 /** The Reset Plus, £459 */
-export const RESET_PLUS_CHECKOUT_URL: string | null = null;
+export const RESET_PLUS_CHECKOUT_URL: string | null = 'https://momence.com/m/1000764';
 
 // ---------------------------------------------------------------------------
 // Places left. Leave as null and the page says nothing about them. Set a
