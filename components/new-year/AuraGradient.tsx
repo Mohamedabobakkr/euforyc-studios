@@ -306,16 +306,45 @@ function anchorPoint(frame: Frame): number[] {
   ).map((part) => part * 0.03);
 }
 
+/** A shader, sent off to compile. Whether it did is read later, from the program's link. */
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader);
-    return null;
-  }
   return shader;
+}
+
+/**
+ * Runs once the still image has been painted and the browser has a quiet
+ * moment. Asking for a WebGL context can hold the main thread, so the canvas
+ * waits its turn rather than delay the page's first paint, which is the still.
+ */
+function whenSettled(still: HTMLImageElement | null, run: () => void): () => void {
+  let cancelled = false;
+  let frame = 0;
+  let idle = 0;
+  let timer = 0;
+  const settle = () => {
+    if (cancelled) return;
+    // Two frames on, the one with the still in it has been painted
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(run, { timeout: 1000 });
+        else timer = window.setTimeout(run, 60);
+      });
+    });
+  };
+  // decode() settles when the still is ready to paint, or cannot be had at all
+  if (still) still.decode().then(settle, settle);
+  else settle();
+  return () => {
+    cancelled = true;
+    if (frame) cancelAnimationFrame(frame);
+    if (idle) window.cancelIdleCallback(idle);
+    if (timer) window.clearTimeout(timer);
+  };
 }
 
 /** The frame's numbers, handed to the stylesheet so the still image sits exactly where the shader draws */
@@ -338,6 +367,7 @@ export default function AuraGradient({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const stillRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -348,11 +378,12 @@ export default function AuraGradient({
     const landscape = window.matchMedia(LANDSCAPE_QUERY);
     let disposed = false;
     let raf = 0;
+    let waiting = 0; // the frame request that is waiting for the shader
     let onScreen = true;
     let teardown: (() => void) | null = null;
     let live: { render(): void; sync(): void } | null = null;
 
-    const setup = (): boolean => {
+    const setup = () => {
       const gl = canvas.getContext('webgl', {
         alpha: false,
         antialias: false,
@@ -360,140 +391,166 @@ export default function AuraGradient({
         stencil: false,
         powerPreference: 'low-power',
       });
-      if (!gl || gl.isContextLost()) return false;
+      if (!gl || gl.isContextLost()) return;
 
       const vertex = compile(gl, gl.VERTEX_SHADER, VERT);
       const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource(tone));
       const program = gl.createProgram();
-      if (!vertex || !fragment || !program) return false;
+      if (!vertex || !fragment || !program) return;
       gl.attachShader(program, vertex);
       gl.attachShader(program, fragment);
       gl.linkProgram(program);
       gl.deleteShader(vertex);
       gl.deleteShader(fragment);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
-      gl.useProgram(program);
 
-      // One triangle that covers the canvas
-      const buffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const aPos = gl.getAttribLocation(program, 'aPos');
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-      const uniform = (name: string) => gl.getUniformLocation(program, name);
-      const uRes = uniform('uRes');
-      const uFrame = uniform('uFrame');
-      const uRef = uniform('uRef');
-      const uWindow = uniform('uWindow');
-      const uAnchor = uniform('uAnchor');
-      const uTime = uniform('uTime');
-      const uSway = uniform('uSway');
-      const uGrain = uniform('uGrain');
-      gl.uniformMatrix3fv(uniform('uView'), false, new Float32Array(VIEW_M3));
-      gl.uniformMatrix3fv(uniform('uSphere'), false, new Float32Array(SPHERE_M3));
-
-      let time = 0;
-      let moving = 0; // seconds the drift has run, for its ease in
-      let grainFrame = 0;
-      let lastDraw = 0;
-
-      const resize = () => {
-        const longest = Math.max(canvas.clientWidth, canvas.clientHeight, 1);
-        const scale = Math.min(RESOLUTION, MAX_BUFFER_SIDE / longest);
-        const width = Math.max(1, Math.round(canvas.clientWidth * scale));
-        const height = Math.max(1, Math.round(canvas.clientHeight * scale));
-        if (canvas.width !== width || canvas.height !== height) {
-          canvas.width = width;
-          canvas.height = height;
-          gl.viewport(0, 0, width, height);
-        }
-      };
-
-      const render = () => {
-        resize();
-        // The artwork's frame is wherever the stylesheet has put the still image
-        const frame = landscape.matches ? LANDSCAPE : PORTRAIT;
-        const on = canvas.getBoundingClientRect();
-        const box = frameBox.getBoundingClientRect();
-        if (on.width < 1 || on.height < 1 || box.width < 1 || box.height < 1) return;
-        gl.uniform2f(uRes, canvas.width, canvas.height);
-        gl.uniform4f(uFrame, (box.left - on.left) / on.width, (box.top - on.top) / on.height, box.width / on.width, box.height / on.height);
-        gl.uniform2f(uRef, frame.ref[0], frame.ref[1]);
-        gl.uniform4f(
-          uWindow,
-          frame.from,
-          frame.from + frame.fadeIn,
-          frame.from + frame.span - frame.fadeOut,
-          frame.from + frame.span
-        );
-        gl.uniform3fv(uAnchor, anchorPoint(frame));
-        gl.uniform1f(uTime, time);
-        const eased = Math.min(1, moving / SWAY_EASE_SECONDS);
-        gl.uniform1f(uSway, SWAY * eased * eased * (3 - 2 * eased));
-        gl.uniform1f(uGrain, grainFrame * 17.0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      };
-
-      const shouldRun = () => !disposed && !reducedMotion && onScreen && !document.hidden;
-
-      // The loop asks for no frame at all while it has no reason to draw
-      const tick = (now: number) => {
-        raf = 0;
-        if (!shouldRun()) return;
-        raf = requestAnimationFrame(tick);
-        const elapsed = now - lastDraw;
-        if (elapsed < 1000 / FPS - 1) return;
-        lastDraw = now;
-        // A long gap (a hidden tab, a slow frame) must not make the field jump
-        const step = Math.min(elapsed, 100) / 1000;
-        time += step * DRIFT_PER_SECOND;
-        moving += step;
-        grainFrame = (grainFrame + 1) % 240;
-        render();
-      };
-
-      const sync = () => {
-        if (shouldRun()) {
-          if (!raf) {
-            lastDraw = performance.now();
-            raf = requestAnimationFrame(tick);
-          }
-        } else if (raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
-      };
-
-      // Keeps a still frame right when the hero, or its middle row, changes size
-      const resizeObserver = new ResizeObserver(render);
-      resizeObserver.observe(canvas);
-      resizeObserver.observe(frameBox);
-      landscape.addEventListener('change', render);
-
-      live = { render, sync };
-      render();
-      canvas.dataset.live = 'true';
-      sync();
-
-      teardown = () => {
-        live = null;
-        if (raf) cancelAnimationFrame(raf);
-        raf = 0;
-        resizeObserver.disconnect();
-        landscape.removeEventListener('change', render);
-        delete canvas.dataset.live;
-        gl.deleteBuffer(buffer);
-        gl.deleteProgram(program);
-        // Give the context back once the canvas has really left the page. Not at
-        // once: React's development mode remounts on the same canvas, and a
-        // context lost on purpose can never be had again from it.
+      // Give the context back once the canvas has really left the page. Not at
+      // once: React's development mode remounts on the same canvas, and a
+      // context lost on purpose can never be had again from it.
+      const giveBack = () => {
         window.setTimeout(() => {
           if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
         });
       };
-      return true;
+      teardown = () => {
+        gl.deleteProgram(program);
+        giveBack();
+      };
+
+      // Where the browser compiles away from the main thread, wait for it frame
+      // by frame: asking for the link's result early would hold the page until
+      // it was ready.
+      const parallel = gl.getExtension('KHR_parallel_shader_compile');
+      const whenLinked = () => {
+        waiting = 0;
+        if (disposed || gl.isContextLost()) return;
+        if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+          waiting = requestAnimationFrame(whenLinked);
+          return;
+        }
+        // A shader that did not compile shows here too
+        if (gl.getProgramParameter(program, gl.LINK_STATUS)) begin();
+      };
+
+      const begin = () => {
+        gl.useProgram(program);
+
+        // One triangle that covers the canvas
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(program, 'aPos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const uniform = (name: string) => gl.getUniformLocation(program, name);
+        const uRes = uniform('uRes');
+        const uFrame = uniform('uFrame');
+        const uRef = uniform('uRef');
+        const uWindow = uniform('uWindow');
+        const uAnchor = uniform('uAnchor');
+        const uTime = uniform('uTime');
+        const uSway = uniform('uSway');
+        const uGrain = uniform('uGrain');
+        gl.uniformMatrix3fv(uniform('uView'), false, new Float32Array(VIEW_M3));
+        gl.uniformMatrix3fv(uniform('uSphere'), false, new Float32Array(SPHERE_M3));
+
+        let time = 0;
+        let moving = 0; // seconds the drift has run, for its ease in
+        let grainFrame = 0;
+        let lastDraw = 0;
+
+        const resize = () => {
+          const longest = Math.max(canvas.clientWidth, canvas.clientHeight, 1);
+          const scale = Math.min(RESOLUTION, MAX_BUFFER_SIDE / longest);
+          const width = Math.max(1, Math.round(canvas.clientWidth * scale));
+          const height = Math.max(1, Math.round(canvas.clientHeight * scale));
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+            gl.viewport(0, 0, width, height);
+          }
+        };
+
+        const render = () => {
+          resize();
+          // The artwork's frame is wherever the stylesheet has put the still image
+          const frame = landscape.matches ? LANDSCAPE : PORTRAIT;
+          const on = canvas.getBoundingClientRect();
+          const box = frameBox.getBoundingClientRect();
+          if (on.width < 1 || on.height < 1 || box.width < 1 || box.height < 1) return;
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform4f(uFrame, (box.left - on.left) / on.width, (box.top - on.top) / on.height, box.width / on.width, box.height / on.height);
+          gl.uniform2f(uRef, frame.ref[0], frame.ref[1]);
+          gl.uniform4f(
+            uWindow,
+            frame.from,
+            frame.from + frame.fadeIn,
+            frame.from + frame.span - frame.fadeOut,
+            frame.from + frame.span
+          );
+          gl.uniform3fv(uAnchor, anchorPoint(frame));
+          gl.uniform1f(uTime, time);
+          const eased = Math.min(1, moving / SWAY_EASE_SECONDS);
+          gl.uniform1f(uSway, SWAY * eased * eased * (3 - 2 * eased));
+          gl.uniform1f(uGrain, grainFrame * 17.0);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        };
+
+        const shouldRun = () => !disposed && !reducedMotion && onScreen && !document.hidden;
+
+        // The loop asks for no frame at all while it has no reason to draw
+        const tick = (now: number) => {
+          raf = 0;
+          if (!shouldRun()) return;
+          raf = requestAnimationFrame(tick);
+          const elapsed = now - lastDraw;
+          if (elapsed < 1000 / FPS - 1) return;
+          lastDraw = now;
+          // A long gap (a hidden tab, a slow frame) must not make the field jump
+          const step = Math.min(elapsed, 100) / 1000;
+          time += step * DRIFT_PER_SECOND;
+          moving += step;
+          grainFrame = (grainFrame + 1) % 240;
+          render();
+        };
+
+        const sync = () => {
+          if (shouldRun()) {
+            if (!raf) {
+              lastDraw = performance.now();
+              raf = requestAnimationFrame(tick);
+            }
+          } else if (raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        };
+
+        // Keeps a still frame right when the hero, or its middle row, changes size
+        const resizeObserver = new ResizeObserver(render);
+        resizeObserver.observe(canvas);
+        resizeObserver.observe(frameBox);
+        landscape.addEventListener('change', render);
+
+        live = { render, sync };
+        render();
+        canvas.dataset.live = 'true';
+        sync();
+
+        teardown = () => {
+          live = null;
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          resizeObserver.disconnect();
+          landscape.removeEventListener('change', render);
+          delete canvas.dataset.live;
+          gl.deleteBuffer(buffer);
+          gl.deleteProgram(program);
+          giveBack();
+        };
+      };
+
+      whenLinked();
     };
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -509,7 +566,9 @@ export default function AuraGradient({
     const onLost = (event: Event) => {
       event.preventDefault();
       if (raf) cancelAnimationFrame(raf);
+      if (waiting) cancelAnimationFrame(waiting);
       raf = 0;
+      waiting = 0;
       live = null;
       delete canvas.dataset.live;
     };
@@ -521,10 +580,12 @@ export default function AuraGradient({
     canvas.addEventListener('webglcontextrestored', onRestored);
 
     // If this fails, the still image is what stays
-    setup();
+    const cancelStart = whenSettled(stillRef.current, setup);
 
     return () => {
       disposed = true;
+      cancelStart();
+      if (waiting) cancelAnimationFrame(waiting);
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onLost);
@@ -545,7 +606,7 @@ export default function AuraGradient({
           <picture>
             <source media="(orientation: portrait)" srcSet={STILLS[tone].portrait} />
             {/* The pre-sized file itself (tools/static-images.mjs), in the one width a soft gradient needs: next/image would ask for three times as much on a phone */}
-            <img className={styles.still} src={STILLS[tone].landscape} alt="" decoding="async" fetchPriority="high" />
+            <img ref={stillRef} className={styles.still} src={STILLS[tone].landscape} alt="" decoding="async" fetchPriority="high" />
           </picture>
         </div>
         {children && <div className={styles.mark}>{children}</div>}
