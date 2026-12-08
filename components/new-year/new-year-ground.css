@@ -1,0 +1,11 @@
+/* /reset, outside its own elements. Applies only while the /reset page is on
+   screen; nothing here touches the layout's files.
+
+   The night page paints its own ink, and this darkens what shows around it
+   too (the gaps beside the footer's rounded corners, and the area a phone
+   reveals when the page is pulled past its end). The same as /flash does
+   (components/flash-sale/flash-ground.css). */
+html:has([data-ny-night]),
+html:has([data-ny-night]) body {
+  background-color: #1a260e; /* --eu-ink */
+}
