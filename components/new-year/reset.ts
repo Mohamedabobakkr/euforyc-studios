@@ -7,7 +7,7 @@
  * options and what is in them, the prices, the dates, the places and the two
  * Momence checkout links.
  *
- * While either checkout link is null, its "Book now" is drawn as a marked
+ * While either checkout link is null, its checkout button is drawn as a marked
  * "link pending" pill, never as a link, and the page stays out of search
  * engines, the sitemap and llms.txt (RESET_HAS_PLACEHOLDERS).
  *

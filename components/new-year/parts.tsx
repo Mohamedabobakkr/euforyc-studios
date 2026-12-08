@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 
 import PillLink from '@/components/euforyc/PillLink';
+import { CHECKOUT_LABEL } from './labels';
 import type { AuraTone } from './AuraGradient';
 import Countdown from './Countdown';
 import type { Phase } from './clock';
@@ -25,7 +26,7 @@ export function Checkout({
   url,
   tracking,
   variant,
-  label = 'Book now',
+  label = CHECKOUT_LABEL,
 }: {
   url: string | null;
   tracking: Tracking;
