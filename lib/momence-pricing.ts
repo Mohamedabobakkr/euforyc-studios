@@ -40,6 +40,12 @@ export const MOMENCE_PRICING: Record<string, MomencePriceEntry> = {
   '982817': { value: 70,  currency: 'GBP', contentName: 'Black Friday — MOVE 4 + 1 Classes',              contentType: 'move_package' },
   '982819': { value: 135, currency: 'GBP', contentName: 'Black Friday — MOVE 8 + 1 Classes',              contentType: 'move_package' },
 
+  // New Year 2027 (/seven and /reset). Reported with the class packs, as their checkout buttons are
+  // (components/new-year/seven.ts and reset.ts).
+  '1000761': { value: 70,  currency: 'GBP', contentName: 'New Year — The Euforyc Seven, 7 Classes',        contentType: 'euforyc_package' },
+  '1000763': { value: 359, currency: 'GBP', contentName: 'New Year — The Euforyc Reset',                   contentType: 'euforyc_package' },
+  '1000764': { value: 459, currency: 'GBP', contentName: 'New Year — The Euforyc Reset Plus',              contentType: 'euforyc_package' },
+
   // Legacy dance packages — no longer sold on the site
   '597174': { value: 65,  currency: 'GBP', contentName: 'Dance 4 Classes',                       contentType: 'dance_package' },
   '609496': { value: 90,  currency: 'GBP', contentName: 'Dance 8 Classes',                       contentType: 'dance_package' },

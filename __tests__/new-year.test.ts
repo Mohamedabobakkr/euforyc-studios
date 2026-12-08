@@ -39,11 +39,13 @@ import {
   SEVEN_LAST_SECOND,
   SEVEN_PATH,
   SEVEN_PER_CLASS,
+  SEVEN_PRICE,
   SEVEN_SMALL_PRINT,
   SEVEN_STEPS,
   sevenEnded,
   sevenTracking,
 } from '@/components/new-year/seven';
+import { resolveMomenceId } from '@/lib/momence-pricing';
 import { SITE_URL } from '@/lib/site';
 
 /** A moment as a London clock reads it: "Sunday 31 January 2027 at 23:59:59" */
@@ -305,6 +307,19 @@ describe('Until the Momence links are in', () => {
   it('only ever links a checkout to Momence', () => {
     for (const url of [SEVEN_CHECKOUT_URL, RESET_CHECKOUT_URL, RESET_PLUS_CHECKOUT_URL]) {
       if (url !== null) expect(url).toMatch(/^https:\/\/(www\.)?momence\.com\//);
+    }
+  });
+
+  it('has every linked Momence product in the purchase value map, at the page’s own price', () => {
+    // /thank-you reads a purchase's value from lib/momence-pricing.ts by the product's Momence id
+    const linked: [string | null, number][] = [
+      [SEVEN_CHECKOUT_URL, SEVEN_PRICE],
+      ...RESET_OPTIONS.map((option): [string | null, number] => [option.checkoutUrl, option.price]),
+    ];
+    for (const [url, price] of linked) {
+      if (url === null) continue;
+      const productId = url.split('/').pop() ?? '';
+      expect(resolveMomenceId(productId)?.value).toBe(price);
     }
   });
 
