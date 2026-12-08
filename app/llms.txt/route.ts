@@ -12,6 +12,25 @@ import {
   BF_UNLIMITED_GIFT_EVERY,
   blackFridayEnded,
 } from '@/components/black-friday/offer';
+import {
+  RESET_CLOSE_DATE,
+  RESET_HAS_PLACEHOLDERS,
+  RESET_NAME,
+  RESET_OPTIONS,
+  RESET_PATH,
+  RESET_START_DATE,
+  resetEnded,
+} from '@/components/new-year/reset';
+import {
+  SEVEN_CLASSES,
+  SEVEN_END_DATE,
+  SEVEN_HAS_PLACEHOLDERS,
+  SEVEN_NAME,
+  SEVEN_PATH,
+  SEVEN_PRICE,
+  SEVEN_VALID_DAYS,
+  sevenEnded,
+} from '@/components/new-year/seven';
 import { ORDERED_CLASS_TYPES } from '@/lib/classes';
 import { POLICIES, PRICING, SITE_URL, STUDIO } from '@/lib/site';
 
@@ -44,6 +63,17 @@ export function GET() {
 - The ${PRICING.introOffer.name} intro offer is not part of Black Friday
 `;
 
+  // The New Year pages: each listed once its checkout links are in, and until a deploy after it closes
+  const newYearLines = [
+    SEVEN_HAS_PLACEHOLDERS || sevenEnded()
+      ? ''
+      : `- [${SEVEN_NAME}](${SITE_URL}${SEVEN_PATH}): ${SEVEN_CLASSES} group classes for £${SEVEN_PRICE}, for non-members, one per person. Valid ${SEVEN_VALID_DAYS} days from purchase. On sale until ${SEVEN_END_DATE}, UK time`,
+    RESET_HAS_PLACEHOLDERS || resetEnded()
+      ? ''
+      : `- [${RESET_NAME}](${SITE_URL}${RESET_PATH}): a six-week New Year programme for women, for new clients and non-members, starting ${RESET_START_DATE}. ${RESET_OPTIONS.map((option) => `${option.name} £${option.price}`).join(', ')}. Sign-up closes ${RESET_CLOSE_DATE}, UK time`,
+  ].filter(Boolean);
+  const newYear = newYearLines.length === 0 ? '' : `\n## New Year\n\n${newYearLines.join('\n')}\n`;
+
   const body = `# ${STUDIO.name}
 
 > ${STUDIO.shortDescription}
@@ -73,7 +103,7 @@ ${ORDERED_CLASS_TYPES.map(
 - Euforyc Membership (per month): ${tiers(PRICING.membership.tiers)}. ${PRICING.membership.note}
 - 1:1 Private Reformer Pilates: ${tiers(PRICING.privateSession.tiers)}. ${PRICING.privateSession.note}
 - [Full price list](${SITE_URL}/pricing)
-${blackFriday}
+${blackFriday}${newYear}
 ## Good to know
 
 - ${POLICIES.womenOnly}
