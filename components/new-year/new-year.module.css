@@ -1,0 +1,938 @@
+/* /seven and /reset: the two New Year pages.
+
+   One calm column each, written for a 390px phone first. The hero is the
+   first screen, over the aura (AuraGradient.tsx, aura.module.css); below it
+   the page is flat ground.
+
+   Two tones from one stylesheet: "day" is ink on cream (/seven), "night" is
+   cream on ink (/reset).
+   Colour: the brand's own tokens from app/globals.css and plain tints of
+   them. Nothing else.
+   Type: Playfair Display for headings, prices, the time and the short lines
+   the artwork sets in italic, with one italic accent in a heading. Inter for
+   everything else.
+   Motion: the aura, and the sticky bar's arrival. Nothing relies on hover. */
+
+.root {
+  --sp-1: 8px;
+  --sp-2: 12px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 32px;
+  --sp-6: 48px;
+  --sp-7: 72px;
+
+  /* The width of the page's one column */
+  --ny-measure: 560px;
+  /* Playfair for the time: "54 days left", and the countdown that replaces it */
+  --ny-time: clamp(46px, 13.4vw, 64px);
+
+  position: relative;
+  padding-bottom: calc(var(--sp-6) * 2);
+  background: var(--ny-ground);
+  color: var(--ny-text);
+}
+
+/* Day: ink on cream. Quiet text is sage; dim text a tint of ink that keeps AA on cream. */
+.root[data-tone='day'] {
+  --ny-ground: var(--eu-cream);
+  --ny-text: var(--eu-ink);
+  --ny-quiet: var(--eu-sage);
+  --ny-dim: rgba(26, 38, 14, 0.7);
+  --ny-line: var(--eu-line);
+}
+
+/* Night: cream on ink. Both tints of cream keep AA on ink and on green. */
+.root[data-tone='night'] {
+  --ny-ground: var(--eu-ink);
+  --ny-text: var(--eu-cream);
+  --ny-quiet: rgba(255, 252, 242, 0.8);
+  --ny-dim: rgba(255, 252, 242, 0.66);
+  --ny-line: var(--eu-line-light);
+}
+
+.root[data-tone='night'] ::selection {
+  background-color: var(--eu-cream);
+  color: var(--eu-ink);
+}
+
+/* Every button answers a press, on touch as much as with a mouse */
+.root :global(.eu-btn):active,
+.barGo:active {
+  transform: scale(0.98);
+}
+
+.root em {
+  font-style: italic;
+}
+
+/* The offer has ended but the page's HTML is a few minutes old: it is hidden
+   until the page swaps in its closed state (see the two page.tsx files) */
+:global(html[data-seven-ended]) .live[data-offer='seven'],
+:global(html[data-reset-ended]) .live[data-offer='reset'] {
+  display: none;
+}
+
+/* ---------- The hero: the first screen ---------- */
+
+/* Three rows: the copy at the top, the row the ribbon crosses, the copy at
+   the bottom. The aura puts itself in the middle row and lets the ribbon
+   through nowhere else, so the copy always stands on plain ground. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(168px, 1fr) auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: var(--eu-header-space);
+}
+
+.heroTop,
+.heroBottom {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: calc(var(--ny-measure) + var(--eu-gutter) * 2);
+  margin: 0 auto;
+  padding-left: var(--eu-gutter);
+  padding-right: var(--eu-gutter);
+}
+
+.heroTop {
+  grid-row: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--sp-3);
+}
+
+.heroBottom {
+  grid-row: 3;
+  padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+}
+
+/* The artwork's small italic line, in the corner the ribbon leaves free */
+.heroAside {
+  margin: 0;
+  font-family: var(--eu-display);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.3;
+  text-align: right;
+}
+
+/* The one piece of type set on the ribbon itself */
+.angel {
+  margin: 0;
+  font-family: var(--eu-display);
+  font-size: clamp(34px, 10vw, 54px);
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--eu-cream);
+}
+
+.heroLead {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--eu-display);
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.25;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ny-quiet);
+}
+
+.heroTitle {
+  margin: 10px 0 0;
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: clamp(36px, 10.6vw, 62px);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* A title of two lines */
+.heroTitleTall {
+  font-size: clamp(40px, 11.8vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.heroLine {
+  max-width: 36ch;
+  margin: var(--sp-2) 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.heroStart {
+  margin: var(--sp-1) 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.heroCta {
+  margin-top: 20px;
+}
+
+.heroNote {
+  margin: 14px 0 0;
+  font-size: 10.5px;
+  line-height: 1.8;
+  letter-spacing: 0.18em;
+  color: var(--ny-quiet);
+}
+
+/* Each half stays whole. On a narrow phone the two cannot share a line, so
+   they are set as two lines and the dot between them is left out. */
+.heroNote span {
+  white-space: nowrap;
+}
+
+.heroNote i {
+  font-style: normal;
+}
+
+@media (max-width: 430px) {
+  .heroNote span {
+    display: block;
+  }
+
+  .heroNote i {
+    display: none;
+  }
+}
+
+@media (min-width: 701px) {
+  .hero {
+    grid-template-rows: auto minmax(220px, 1fr) auto;
+  }
+
+  .heroBottom {
+    padding-bottom: var(--sp-6);
+  }
+
+  .heroAside {
+    font-size: 18px;
+  }
+
+  .heroLead {
+    font-size: 20px;
+  }
+
+  .heroLine,
+  .heroStart {
+    font-size: 17px;
+  }
+
+  .heroCta {
+    max-width: 340px;
+  }
+}
+
+/* ---------- Checkout button, and its placeholder ---------- */
+
+.checkout {
+  display: block;
+}
+
+/* While a Momence link is missing: plainly not a button */
+.pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 12px 8px 22px;
+  border: 1px dashed rgba(26, 38, 14, 0.5);
+  border-radius: 999px;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--eu-sage);
+}
+
+.pending small {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--eu-beige);
+  color: var(--eu-ink);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+}
+
+.pendingOnDark {
+  border-color: rgba(255, 252, 242, 0.55);
+  color: var(--eu-beige);
+}
+
+/* ---------- The page below the hero: one column ---------- */
+
+.column {
+  max-width: calc(var(--ny-measure) + var(--eu-gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--eu-gutter);
+}
+
+.section {
+  margin-top: var(--sp-7);
+}
+
+/* A section named by a small caption starts under a hairline */
+.section:has(> .label) {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--ny-line);
+}
+
+.heading {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: clamp(34px, 9.6vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.label {
+  margin: 0 0 var(--sp-3);
+  color: var(--ny-dim);
+}
+
+.text {
+  max-width: 48ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ny-quiet);
+}
+
+.text + .text {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- /seven: the pack ---------- */
+
+.pack {
+  margin-top: var(--sp-5);
+  padding: var(--sp-4);
+  border-radius: 22px;
+  background: var(--eu-beige);
+}
+
+.packHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.packTitle {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-weight: 400;
+}
+
+.packTitle :global(.eu-cap) {
+  color: var(--ny-quiet);
+}
+
+.packTitle em {
+  font-family: var(--eu-display);
+  font-size: 46px;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.packPrice {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  margin: 0;
+}
+
+.packPrice b {
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: 60px;
+  font-variant-numeric: lining-nums;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+}
+
+.packPrice :global(.eu-cap) {
+  color: var(--ny-quiet);
+}
+
+.packMaths {
+  margin: var(--sp-4) 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--ny-line);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.packLines {
+  display: grid;
+  gap: 6px;
+  margin: var(--sp-2) 0 var(--sp-4);
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ny-quiet);
+}
+
+/* ---------- /seven: the seven class types ---------- */
+
+.classes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--ny-line);
+}
+
+.classes li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: baseline;
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--ny-line);
+}
+
+.classNumber {
+  grid-row: span 2;
+  font-family: var(--eu-display);
+  font-size: 16px;
+  font-variant-numeric: lining-nums;
+  color: var(--ny-dim);
+}
+
+.className {
+  margin: 0;
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.classLine {
+  grid-column: 2;
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ny-quiet);
+}
+
+/* ---------- The deadline: a moment of its own ---------- */
+
+.deadline {
+  margin-top: var(--sp-7);
+}
+
+.deadlineLabel {
+  margin: 0;
+  color: var(--ny-quiet);
+}
+
+/* As tall as the countdown whichever of the two it holds, so the change at
+   48 hours does not move the page */
+.deadlineTime {
+  min-height: calc(var(--ny-time) * 1.04 + 26px);
+  margin-top: var(--sp-3);
+}
+
+.deadlineWords {
+  margin: 0;
+  font-family: var(--eu-display);
+  font-size: var(--ny-time);
+  font-variant-numeric: lining-nums;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.deadlineNote {
+  margin: var(--sp-2) 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ny-quiet);
+}
+
+/* The countdown: Playfair's figures differ in width, so each has a cell of
+   its own: a 1 sits in the same space as an 8 and the time never moves */
+.countDigits {
+  display: inline-flex;
+  align-items: flex-start;
+  font-family: var(--eu-display);
+  font-size: var(--ny-time);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+}
+
+.countGroup {
+  display: inline-flex;
+  align-items: flex-start;
+}
+
+.countPair {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.countPairDigits {
+  display: inline-flex;
+}
+
+.countDigit {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.04em;
+  text-align: center;
+}
+
+.countColon {
+  width: 0.38em;
+  text-align: center;
+  color: var(--ny-dim);
+}
+
+.countUnit {
+  margin-top: 8px;
+  padding-left: 0.08em;
+  font-family: var(--eu-body);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.04em;
+  color: var(--ny-quiet);
+}
+
+/* ---------- Steps, statement, small print ---------- */
+
+/* Three steps, as plain numbered text */
+.steps {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding-left: 30px;
+  font-size: 16px;
+  line-height: 1.5;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  color: var(--ny-dim);
+  font-family: var(--eu-display);
+  font-size: 19px;
+  font-variant-numeric: lining-nums;
+}
+
+/* The studio, in three short lines */
+.statement {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--eu-display);
+  font-size: clamp(28px, 8vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.address {
+  margin: var(--sp-3) 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ny-quiet);
+}
+
+.terms {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ny-dim);
+}
+
+/* ---------- /reset: three numbers ---------- */
+
+.numbers {
+  display: grid;
+  /* The date is the widest of the three */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ny-line);
+  border-bottom: 1px solid var(--ny-line);
+}
+
+.numbers li {
+  display: grid;
+  gap: 10px;
+  padding: 20px 0 18px;
+}
+
+.numbers li + li {
+  padding-left: var(--sp-3);
+  border-left: 1px solid var(--ny-line);
+}
+
+.numbers b {
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: clamp(30px, 9vw, 44px);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.numbers :global(.eu-cap) {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ny-quiet);
+}
+
+/* ---------- /reset: the two options ---------- */
+
+.options {
+  display: grid;
+  gap: var(--sp-3);
+  max-width: calc(var(--ny-measure) + var(--eu-gutter) * 2);
+  margin: var(--sp-5) auto 0;
+  padding: 0 var(--eu-gutter);
+  /* The hero's button lands here, clear of the fixed header */
+  scroll-margin-top: calc(var(--eu-header-space) + var(--sp-3));
+}
+
+/* The Reset: the cream card */
+.option {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-4);
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: var(--eu-cream);
+  color: var(--eu-ink);
+
+  --opt-quiet: var(--eu-sage);
+  --opt-line: var(--eu-line);
+}
+
+/* The Reset Plus: the green one */
+.optionPlus {
+  border-color: var(--eu-line-light);
+  background: var(--eu-green);
+  color: var(--eu-cream);
+
+  --opt-quiet: rgba(255, 252, 242, 0.8);
+  --opt-line: var(--eu-line-light);
+}
+
+/* On the cream card, focus is drawn in ink */
+.root .option:not(.optionPlus) :focus-visible {
+  outline-color: var(--eu-ink);
+}
+
+.optionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-2);
+  min-height: 30px;
+}
+
+.optionName {
+  margin: 0;
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.optionTag {
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 252, 242, 0.4);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.optionPrice {
+  margin: var(--sp-4) 0 0;
+  font-family: var(--eu-display);
+  font-size: 68px;
+  font-variant-numeric: lining-nums;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.optionLead {
+  margin: var(--sp-3) 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.optionList {
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--opt-quiet);
+}
+
+.optionList li {
+  padding: 11px 0;
+  border-top: 1px solid var(--opt-line);
+}
+
+.optionFoot {
+  margin-top: auto;
+  padding-top: var(--sp-3);
+}
+
+.optionPlaces {
+  margin: 0 0 var(--sp-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+@media (min-width: 820px) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: calc(920px + var(--eu-gutter) * 2);
+  }
+}
+
+/* ---------- /reset: questions ---------- */
+
+.faq {
+  margin: 0;
+}
+
+.faq > div {
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--ny-line);
+}
+
+.faq > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.faq dt {
+  font-family: var(--eu-display);
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.faq dd {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ny-quiet);
+}
+
+/* ---------- Closed: one statement, one way on ---------- */
+
+.closed {
+  max-width: calc(var(--ny-measure) + var(--eu-gutter) * 2);
+  min-height: 72vh;
+  min-height: 72svh;
+  margin: 0 auto;
+  padding: calc(var(--eu-header-space) + var(--sp-7)) var(--eu-gutter) var(--sp-6);
+}
+
+.closedTitle {
+  margin: var(--sp-2) 0 0;
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: clamp(42px, 12.4vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.closedCta {
+  margin-top: var(--sp-5);
+}
+
+/* ---------- Sticky bar (phones): the checkout, always in reach ---------- */
+
+.bar {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 22px;
+    border-radius: 999px;
+    /* Below the screen until the hero's own button scrolls away */
+    transform: translateY(calc(100% + 26px + env(safe-area-inset-bottom, 0px)));
+    visibility: hidden;
+    transition:
+      transform 0.45s var(--eu-ease),
+      visibility 0s linear 0.45s;
+  }
+
+  .barShow {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 0.45s var(--eu-ease),
+      visibility 0s;
+  }
+
+  /* An ink bar with cream buttons on both pages. On /reset it passes over the
+     ink ground, the cream card and the green card: a hairline of cream keeps
+     its edge on all three. */
+  .bar {
+    border: 1px solid transparent;
+    background: var(--eu-ink);
+    color: var(--eu-cream);
+    box-shadow: 0 20px 40px -20px rgba(26, 38, 14, 0.7);
+  }
+
+  .bar[data-tone='night'] {
+    border-color: rgba(255, 252, 242, 0.3);
+  }
+
+  .root .bar :focus-visible {
+    outline-color: var(--eu-cream);
+  }
+
+  /* The offer's name over its price */
+  .barOffer {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .barOffer :global(.eu-cap) {
+    font-size: 9.5px;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+  }
+
+  .barOffer b {
+    font-family: var(--eu-display);
+    font-weight: 400;
+    font-size: 21px;
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+  }
+
+  .barLabel {
+    flex: none;
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+  }
+
+  .barPair {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .barGo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--eu-cream);
+    color: var(--eu-ink);
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .barGo:hover {
+    color: var(--eu-ink);
+  }
+
+  /* Two side by side: tighter, with the price in plain figures */
+  .barPair .barGo {
+    padding: 0 15px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .barGo b {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    font-variant-numeric: lining-nums;
+  }
+
+  .barPending {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .bar,
+  .barShow {
+    transition: none;
+  }
+}

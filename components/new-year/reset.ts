@@ -1,0 +1,206 @@
+/**
+ * The Euforyc Reset: a six-week New Year programme for women, in two options.
+ * Its page is /reset (components/new-year/ResetPage.tsx); the Meta ads land
+ * there.
+ *
+ * Every fact about the programme is in this file and nowhere else: the two
+ * options and what is in them, the prices, the dates, the places and the two
+ * Momence checkout links.
+ *
+ * While either checkout link is null, its "Book now" is drawn as a marked
+ * "link pending" pill, never as a link, and the page stays out of search
+ * engines, the sitemap and llms.txt (RESET_HAS_PLACEHOLDERS).
+ *
+ * Wording: habits, routine, support and how the six weeks work. Nothing here,
+ * or on the page, or in its metadata, speaks of weight, body shape, changing
+ * a body, detox or before and after.
+ */
+import { endOf, londonLastSecond } from './clock';
+
+export const RESET_PATH = '/reset';
+export const RESET_NAME = 'The Euforyc Reset';
+
+// ---------------------------------------------------------------------------
+// The two Momence checkout links. Paste each between quotes in place of null:
+//   export const RESET_CHECKOUT_URL: string | null = 'https://momence.com/m/000000';
+// ---------------------------------------------------------------------------
+/** The Reset, £359 */
+export const RESET_CHECKOUT_URL: string | null = 'https://momence.com/m/1000763';
+/** The Reset Plus, £459 */
+export const RESET_PLUS_CHECKOUT_URL: string | null = 'https://momence.com/m/1000764';
+
+// ---------------------------------------------------------------------------
+// Places left. Leave as null and the page says nothing about them. Set a
+// number and that option's card shows "N places left"; set 0 and the card
+// says "No places left" and loses its button.
+// ---------------------------------------------------------------------------
+export const RESET_PLACES_LEFT: number | null = null;
+export const RESET_PLUS_PLACES_LEFT: number | null = null;
+
+// ---------------------------------------------------------------------------
+// The programme
+// ---------------------------------------------------------------------------
+
+export const RESET_WEEKS = 6;
+export const RESET_PLACES = 20;
+export const RESET_PLACES_PER_OPTION = 10;
+
+// Everyone starts together, and the six weeks end, on these days
+export const RESET_START_DAY = 'Monday 4 January';
+export const RESET_START_DATE = 'Monday 4 January 2027';
+export const RESET_END_DATE = 'Sunday 14 February 2027';
+
+// Last purchase: Sunday 3 January 2027, 23:59:59 London time
+export const RESET_LAST_SECOND = londonLastSecond(2027, 1, 3);
+export const RESET_ENDS_AT = endOf(RESET_LAST_SECOND);
+export const RESET_CLOSE_DAY = 'Sunday 3 January';
+export const RESET_CLOSE_DATE = 'Sunday 3 January 2027';
+
+/** True once sign-up has closed */
+export const resetEnded = (now: number = Date.now()) => now >= RESET_ENDS_AT;
+
+// ---------------------------------------------------------------------------
+// The two options
+// ---------------------------------------------------------------------------
+
+export interface ResetOption {
+  id: 'reset' | 'reset-plus';
+  name: string;
+  /** The short name on the phone's sticky bar */
+  shortName: string;
+  price: number;
+  /** "12 classes · 2 a week" */
+  lead: string;
+  /** The small tag on the card, if it has one */
+  tag: string | null;
+  includes: string[];
+  checkoutUrl: string | null;
+  placesLeft: number | null;
+}
+
+export const RESET_OPTIONS: ResetOption[] = [
+  {
+    id: 'reset',
+    name: 'The Reset',
+    shortName: 'Reset',
+    price: 359,
+    lead: '12 classes · 2 a week',
+    tag: null,
+    includes: [
+      '12 group Pilates classes (2 per week)',
+      '1 private Pilates assessment',
+      'Personalised movement plan',
+      '3 private nutrition consultations (initial, midpoint and final)',
+      'Personalised nutrition plan with ongoing adjustments',
+      'Euforyc wellness journal',
+      'Weekly accountability and progress tracking',
+      'Exclusive community support group',
+      '10% off Euforyc Sips',
+    ],
+    checkoutUrl: RESET_CHECKOUT_URL,
+    placesLeft: RESET_PLACES_LEFT,
+  },
+  {
+    id: 'reset-plus',
+    name: 'The Reset Plus',
+    shortName: 'Plus',
+    price: 459,
+    lead: '18 classes · 3 a week',
+    tag: 'More classes + 60-minute massage',
+    includes: [
+      '18 group Pilates classes (3 per week)',
+      '1 private Pilates session (initial assessment)',
+      'Personalised movement plan',
+      '3 private nutrition consultations (initial, midpoint and final)',
+      'Personalised nutrition plan with ongoing adjustments',
+      '60-minute massage at Euforyc Skin Studio',
+      'Euforyc wellness journal',
+      'Weekly accountability and progress tracking',
+      'Exclusive community support group',
+      '10% off Euforyc Sips',
+    ],
+    checkoutUrl: RESET_PLUS_CHECKOUT_URL,
+    placesLeft: RESET_PLUS_PLACES_LEFT,
+  },
+];
+
+/** True while either checkout link is still missing */
+export const RESET_HAS_PLACEHOLDERS = RESET_OPTIONS.some((option) => !option.checkoutUrl);
+
+/** "3 places left", "1 place left", "No places left"; null when no number has been set */
+export function placesLeftLabel(placesLeft: number | null): string | null {
+  if (placesLeft === null) return null;
+  if (placesLeft <= 0) return 'No places left';
+  return `${placesLeft} ${placesLeft === 1 ? 'place' : 'places'} left`;
+}
+
+/** An option can be booked unless its places are known to be gone */
+export const canBook = (option: ResetOption) => option.placesLeft === null || option.placesLeft > 0;
+
+// ---------------------------------------------------------------------------
+// The words on the page
+// ---------------------------------------------------------------------------
+
+/** "What's the difference?": the studio's own words, unchanged */
+export const RESET_DIFFERENCE = [
+  'Both packages offer the same level of nutritional guidance, accountability and community support. The Reset Plus provides a more immersive experience, with six additional group classes and a complimentary 60-minute massage to support recovery and overall wellbeing.',
+  'The Reset is ideal for those looking to establish a balanced, sustainable routine, while The Reset Plus is designed for those wanting to dedicate more time to their movement, recovery and personal progress.',
+];
+
+export const RESET_STEPS = [
+  'Choose The Reset or The Reset Plus and check out.',
+  // CONFIRM: this step's wording, with Malak
+  'We’ll be in touch to book your first consultation and assessment.',
+  `${RESET_START_DAY}: everyone starts together.`,
+];
+
+export interface ResetFaq {
+  question: string;
+  answer: string;
+}
+
+export const RESET_FAQS: ResetFaq[] = [
+  {
+    question: 'Who is it for?',
+    answer: `${RESET_NAME} is a six-week New Year programme for women. It is open to new clients and non-members only.`,
+  },
+  {
+    question: 'Which classes count?',
+    answer: 'Every group class counts towards your 12 or 18 classes.',
+  },
+  {
+    question: 'What are the dates?',
+    answer: `Everyone starts together on ${RESET_START_DATE}, and the six weeks end on ${RESET_END_DATE}. Sign-up closes on ${RESET_CLOSE_DATE} at 23:59, UK time.`,
+  },
+  {
+    question: 'Can beginners join?',
+    answer: 'Yes. Every class is beginner friendly.',
+  },
+];
+
+/** Small print: the facts above and nothing else */
+export const RESET_SMALL_PRINT = [
+  `${RESET_NAME} runs for six weeks, from ${RESET_START_DATE} to ${RESET_END_DATE}. Everyone starts together.`,
+  `Sign-up closes on ${RESET_CLOSE_DATE} at 23:59, UK time.`,
+  `${RESET_PLACES} places in total: ${RESET_PLACES_PER_OPTION} for The Reset and ${RESET_PLACES_PER_OPTION} for The Reset Plus.`,
+  'For new clients and non-members only.',
+  `The Reset is £${RESET_OPTIONS[0].price}. The Reset Plus is £${RESET_OPTIONS[1].price}.`,
+];
+
+// ---------------------------------------------------------------------------
+// Tracking: the data-* attributes the layout's checkout click tracking reads
+// (app/(main)/layout.tsx, InitiateCheckout)
+// ---------------------------------------------------------------------------
+
+export function resetTracking(option: ResetOption, category: string = RESET_PATH) {
+  return {
+    'data-offer-id': `euforyc-${option.id}`,
+    'data-content-name': `${RESET_NAME}: ${option.name} £${option.price}`,
+    // CONFIRM: the site has no content type for a programme. This is the closest of the
+    // existing ones (a pack of group classes), so the Reset is reported with the class packs.
+    'data-content-type': 'euforyc_package',
+    'data-content-category': category,
+    'data-value': String(option.price),
+    'data-currency': 'GBP',
+  };
+}

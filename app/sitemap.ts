@@ -1,5 +1,7 @@
 import { MetadataRoute } from 'next';
 import { BF_HAS_PLACEHOLDERS, BF_PATH, blackFridayEnded } from '@/components/black-friday/offer';
+import { RESET_HAS_PLACEHOLDERS, RESET_PATH, resetEnded } from '@/components/new-year/reset';
+import { SEVEN_HAS_PLACEHOLDERS, SEVEN_PATH, sevenEnded } from '@/components/new-year/seven';
 import { ORDERED_CLASS_TYPES } from '@/lib/classes';
 import { SITE_URL } from '@/lib/site';
 
@@ -40,6 +42,9 @@ const pages: Page[] = [
   { path: '/offers', changeFrequency: 'weekly', priority: 0.8 },
   // Black Friday: listed once its checkout links are in, and until a deploy after it ends
   ...(BF_HAS_PLACEHOLDERS || blackFridayEnded() ? [] : [{ path: BF_PATH, changeFrequency: 'daily' as ChangeFrequency, priority: 0.8 }]),
+  // The New Year pages: each listed once its checkout links are in, and until a deploy after it closes
+  ...(SEVEN_HAS_PLACEHOLDERS || sevenEnded() ? [] : [{ path: SEVEN_PATH, changeFrequency: 'daily' as ChangeFrequency, priority: 0.8 }]),
+  ...(RESET_HAS_PLACEHOLDERS || resetEnded() ? [] : [{ path: RESET_PATH, changeFrequency: 'daily' as ChangeFrequency, priority: 0.8 }]),
   { path: '/packages-memberships', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/about', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/team', changeFrequency: 'weekly', priority: 0.7 },
