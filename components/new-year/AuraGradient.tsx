@@ -35,11 +35,13 @@ import styles from './aura.module.css';
  * centre line: the drift is zero at that point, so the ribbon never slides
  * out from under it.
  *
- * It moves: the ribbon bends a little, for ever, and never leaves the
- * approved frame by more than SWAY. It does not spin, pulse or travel off.
+ * It moves: the ribbon opens and closes along its length, for ever, and
+ * swings a little about its centre. It never leaves the hero's middle row.
+ * Under the "777" it may open but never close, so the type always has the
+ * ribbon behind it.
  *
  * Kind to phones, as FlashGradient is: drawn at half the layout resolution or
- * less, 30 frames a second, a low-power context, paused when the tab is
+ * less, 60 frames a second, a low-power context, paused when the tab is
  * hidden or the hero is off screen, one still frame under reduced motion,
  * recovery after a lost context. The first paint, and what stays when WebGL
  * is missing, is the artwork's own still image, shown through the same
@@ -158,18 +160,54 @@ const LANDSCAPE_QUERY = '(orientation: landscape)';
 // ---------------------------------------------------------------------------
 
 /**
- * How fast the bending changes. FlashGradient drifts at 0.3 a second; at that
- * speed this ribbon swims. A fifth of it reads as breath.
+ * The swing: the whole ribbon leans a little about its centre, and keeps the
+ * artwork's line (no kinks, no ripples). FlashGradient drifts at 0.3 a second.
  */
-const DRIFT_PER_SECOND = 0.06;
-/** The most the drift may turn the field at any point, in radians. Zero at the ribbon's centre. */
-const SWAY = 0.34;
-/** The bending is broader than the ribbon's own shape, so it sways as a whole and never ripples */
-const SWAY_SCALE = 0.62;
+const DRIFT_PER_SECOND = 0.18;
+/** The most the swing may turn the field at any point, in radians. Zero at the ribbon's centre. */
+const SWAY = 0.42;
+/** Much broader than the ribbon's own shape, so it swings as one piece */
+const SWAY_SCALE = 0.5;
+
+/**
+ * The opening: the motion the eye follows. The ribbon is ((1 - sin) / 2) ^ g
+ * and the artwork's g is 4. Here g moves: lower and the ribbon opens out into
+ * a broad soft band, higher and it closes to a fine line, like silk turning
+ * its face and then its edge to the light. Two things move it at once: a
+ * twist that travels along the ribbon, so one part opens while another
+ * closes, and a slower breath of the whole. After the hero of identeti.com,
+ * whose pools open and close as its noise slice breathes.
+ */
+const REST_GAMMA = 4;
+/**
+ * How far it opens and closes, as powers of e either side of the artwork's g:
+ * 4 / e^0.6 = 2.2, 4 * e^1.5 = 18. It opens less than it closes: any wider and
+ * the open band meets the edge of the hero's middle row, which shows as a
+ * straight line.
+ */
+const OPEN_REACH = 0.6;
+const CLOSE_REACH = 1.5;
+/** Radians a second the twist travels along the ribbon: one full turn passes in about 4.5 seconds */
+const TWIST_SPEED = 1.4;
+/** How many turns of the twist lie along the ribbon at once */
+const TWIST_TURNS = 0.85;
+/** Radians a second of the whole ribbon's breath: about 8 seconds in and out */
+const BREATH_SPEED = 0.8;
+/** How much of the opening is the travelling twist, and how much the breath */
+const TWIST_SHARE = 0.62;
+const BREATH_SHARE = 0.38;
+/** With a mouse: the ribbon opens towards the cursor. How strongly, and how wide the opening is (share of the hero's width) */
+const POINTER_PULL = 0.7;
+const POINTER_REACH = 0.16;
 /** The drift eases in, so the first frames are the still image exactly */
 const SWAY_EASE_SECONDS = 3;
 
-const FPS = 30;
+/**
+ * 60 frames a second. The drift is slow, so at 30 each frame is a visible step
+ * and the grain flickers; at 60 both blend. The step is taken from the real
+ * time between frames, so the speed of the drift is the same at any rate.
+ */
+const FPS = 60;
 /** Buffer pixels per layout pixel: half resolution, whatever the screen's density */
 const RESOLUTION = 0.5;
 const MAX_BUFFER_SIDE = 760;
@@ -211,6 +249,11 @@ uniform vec4 uWindow;   // the ribbon shows between these heights of the frame: 
 uniform vec3 uAnchor;   // the point of the field at the ribbon's centre, where the drift is nil
 uniform float uTime;    // the drift
 uniform float uSway;    // how far the drift may bend the field (radians at most)
+uniform float uOpen;    // how much of the opening is in play: 0 is the artwork exactly, 1 is all of it
+uniform float uTwist;   // the phase of the twist that travels along the ribbon
+uniform float uBreath;  // the breath of the whole ribbon, -1 (open) to 1 (closed)
+uniform float uPin;     // 1 when type sits on the ribbon's centre: there it may open, never close
+uniform vec2 uPointer;  // the cursor: how far across the canvas (0 to 1), and how much it counts (0 to 1)
 uniform float uGrain;   // which frame of film grain
 uniform mat3 uView;
 uniform mat3 uSphere;
@@ -263,10 +306,20 @@ void main() {
   n += uSway * (noise(vp * ${glsl(SWAY_SCALE)} + uTime) - noise(uAnchor * ${glsl(SWAY_SCALE)} + uTime));
   float ux = (cos(n) * vp.x - sin(n) * vp.y) * 0.05;
 
-  // One soft ribbon: ((1 - sin) / 2) ^ 4
-  float L = (1.0 - sin(ux * ${glsl(FREQ)} + ${glsl(OFF)})) * 0.5;
-  L *= L;
-  L *= L;
+  // The opening, from -1 (wide open) to 1 (closed to a line): a twist that
+  // travels along the ribbon, the breath of the whole, and the cursor's pull
+  float along = f.x + 0.35 * (noise(vp * 0.5 + uTime) - 0.5);
+  float w = ${glsl(TWIST_SHARE)} * sin(along * ${glsl(TWIST_TURNS * 2 * Math.PI)} - uTwist) + ${glsl(BREATH_SHARE)} * uBreath;
+  float near = (st.x - uPointer.x) / ${glsl(POINTER_REACH)};
+  w -= uPointer.y * ${glsl(POINTER_PULL)} * exp(-0.5 * near * near);
+  w = clamp(w, -1.0, 1.0);
+  // Where type sits on the ribbon it never closes
+  w = mix(w, min(w, 0.0), uPin * (1.0 - smoothstep(0.1, 0.3, abs(f.x - 0.5))));
+  w *= uOpen;
+  float g = ${glsl(REST_GAMMA)} * exp(w * mix(${glsl(OPEN_REACH)}, ${glsl(CLOSE_REACH)}, step(0.0, w)));
+
+  // One soft ribbon: ((1 - sin) / 2) ^ g, and g is 4 in the artwork
+  float L = pow(max((1.0 - sin(ux * ${glsl(FREQ)} + ${glsl(OFF)})) * 0.5, 0.0001), g);
 
   // The ribbon is let through in the hero's middle row and nowhere else:
   // the copy above and below it stands on plain ground
@@ -368,6 +421,8 @@ export default function AuraGradient({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const stillRef = useRef<HTMLImageElement>(null);
+  /** Type sits on the ribbon's centre: there it may open, never close */
+  const pinned = children != null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -450,12 +505,31 @@ export default function AuraGradient({
         const uAnchor = uniform('uAnchor');
         const uTime = uniform('uTime');
         const uSway = uniform('uSway');
+        const uOpen = uniform('uOpen');
+        const uTwist = uniform('uTwist');
+        const uBreath = uniform('uBreath');
+        const uPointer = uniform('uPointer');
+        gl.uniform1f(uniform('uPin'), pinned ? 1 : 0);
         const uGrain = uniform('uGrain');
         gl.uniformMatrix3fv(uniform('uView'), false, new Float32Array(VIEW_M3));
         gl.uniformMatrix3fv(uniform('uSphere'), false, new Float32Array(SPHERE_M3));
 
         let time = 0;
         let moving = 0; // seconds the drift has run, for its ease in
+        // The cursor, eased: where it is across the canvas, and how much it counts
+        const pointer = { x: 0.5, pull: 0, toX: 0.5, toPull: 0, last: 0 };
+        const onPointer = (event: PointerEvent) => {
+          if (event.pointerType !== 'mouse') return;
+          const on = canvas.getBoundingClientRect();
+          if (on.width < 1 || event.clientY < on.top || event.clientY > on.bottom) {
+            pointer.toPull = 0;
+            return;
+          }
+          pointer.toX = (event.clientX - on.left) / on.width;
+          pointer.toPull = 1;
+          pointer.last = performance.now();
+        };
+        window.addEventListener('pointermove', onPointer, { passive: true });
         let grainFrame = 0;
         let lastDraw = 0;
 
@@ -491,7 +565,12 @@ export default function AuraGradient({
           gl.uniform3fv(uAnchor, anchorPoint(frame));
           gl.uniform1f(uTime, time);
           const eased = Math.min(1, moving / SWAY_EASE_SECONDS);
-          gl.uniform1f(uSway, SWAY * eased * eased * (3 - 2 * eased));
+          const ease = eased * eased * (3 - 2 * eased);
+          gl.uniform1f(uSway, SWAY * ease);
+          gl.uniform1f(uOpen, ease);
+          gl.uniform1f(uTwist, (moving * TWIST_SPEED) % (Math.PI * 2));
+          gl.uniform1f(uBreath, Math.sin(moving * BREATH_SPEED));
+          gl.uniform2f(uPointer, pointer.x, pointer.pull);
           gl.uniform1f(uGrain, grainFrame * 17.0);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         };
@@ -510,6 +589,11 @@ export default function AuraGradient({
           const step = Math.min(elapsed, 100) / 1000;
           time += step * DRIFT_PER_SECOND;
           moving += step;
+          // A cursor that has stopped lets go after a few seconds
+          if (now - pointer.last > 3500) pointer.toPull = 0;
+          const follow = 1 - Math.exp(-step * 4);
+          pointer.x += (pointer.toX - pointer.x) * follow;
+          pointer.pull += (pointer.toPull - pointer.pull) * (1 - Math.exp(-step * 2.2));
           grainFrame = (grainFrame + 1) % 240;
           render();
         };
@@ -543,6 +627,7 @@ export default function AuraGradient({
           raf = 0;
           resizeObserver.disconnect();
           landscape.removeEventListener('change', render);
+          window.removeEventListener('pointermove', onPointer);
           delete canvas.dataset.live;
           gl.deleteBuffer(buffer);
           gl.deleteProgram(program);
@@ -592,7 +677,7 @@ export default function AuraGradient({
       canvas.removeEventListener('webglcontextrestored', onRestored);
       teardown?.();
     };
-  }, [tone]);
+  }, [tone, pinned]);
 
   return (
     <>
