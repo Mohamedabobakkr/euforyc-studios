@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 
 import PillLink from '@/components/euforyc/PillLink';
+import { CHECKOUT_LABEL } from './labels';
 import AuraGradient from './AuraGradient';
 import type { Phase } from './clock';
 import './new-year-ground.css';
@@ -206,14 +207,14 @@ export default function ResetPage({
       {/* Phones: both checkouts, once the hero's button has scrolled away */}
       {bookable.length > 0 && (
         <StickyBar show={barShown} tone="night">
-          <p className={`eu-cap ${styles.barLabel}`}>Book now</p>
+          <p className={`eu-cap ${styles.barLabel}`}>{CHECKOUT_LABEL}</p>
           <div className={styles.barPair}>
             {bookable.map((option) => (
               <BarCheckout
                 key={option.id}
                 url={option.checkoutUrl}
                 tracking={resetTracking(option, RESET_PATH)}
-                ariaLabel={`Book ${option.name}, £${option.price}`}
+                ariaLabel={`${CHECKOUT_LABEL}: ${option.name}, £${option.price}`}
               >
                 {option.shortName} <b>£{option.price}</b>
               </BarCheckout>

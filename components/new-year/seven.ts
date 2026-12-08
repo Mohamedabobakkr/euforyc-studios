@@ -8,13 +8,14 @@
  * own class list (lib/classes.ts), the drop-in price and the studio's
  * address from lib/site.ts.
  *
- * While SEVEN_CHECKOUT_URL is null, every "Book now" is drawn as a marked
+ * While SEVEN_CHECKOUT_URL is null, every checkout button is drawn as a marked
  * "link pending" pill, never as a link, and the page stays out of search
  * engines, the sitemap and llms.txt (SEVEN_HAS_PLACEHOLDERS).
  */
 import { getClassType } from '@/lib/classes';
 import { PRICING, STUDIO } from '@/lib/site';
 import { endOf, londonLastSecond } from './clock';
+import { CHECKOUT_LABEL } from './labels';
 
 export const SEVEN_PATH = '/seven';
 export const SEVEN_NAME = 'The Euforyc Seven';
@@ -96,7 +97,7 @@ export const SEVEN_CARD_LINES = [
 ];
 
 export const SEVEN_STEPS = [
-  'Tap Book now and check out on Momence.',
+  `Tap ${CHECKOUT_LABEL} and check out on Momence.`,
   `Book your first class straight away: your ${SEVEN_VALID_DAYS} days start the day you buy.`,
   'Try all seven, or keep going back to your favourite.',
 ];

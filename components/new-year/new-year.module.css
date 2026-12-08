@@ -865,12 +865,15 @@
     line-height: 1;
   }
 
+  /* On two lines, "Get offer" over "now": on one line it would push the second
+     button off a 360px screen */
   .barLabel {
     flex: none;
+    max-width: 7.8em;
     margin: 0;
     font-size: 10px;
+    line-height: 1.4;
     letter-spacing: 0.18em;
-    white-space: nowrap;
   }
 
   .barPair {
@@ -927,6 +930,35 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     white-space: nowrap;
+  }
+}
+
+/* A 360px screen: room for both of /reset's buttons beside their caption */
+@media (max-width: 380px) {
+  .barPair .barGo {
+    padding: 0 13px;
+  }
+}
+
+/* The smallest phones (320px): the price and the button, without the words
+   beside them, so nothing runs off the bar */
+@media (max-width: 350px) {
+  .barOffer :global(.eu-cap),
+  .barLabel {
+    display: none;
+  }
+
+  .bar[data-tone='night'] {
+    padding-left: 8px;
+  }
+
+  .barPair {
+    flex: 1;
+  }
+
+  .barPair .barGo {
+    flex: 1;
+    justify-content: center;
   }
 }
 

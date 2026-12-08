@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 
+import { CHECKOUT_LABEL } from './labels';
 import AuraGradient from './AuraGradient';
 import type { Phase } from './clock';
 import styles from './new-year.module.css';
@@ -191,7 +192,7 @@ export default function SevenPage({
           <b>£{SEVEN_PRICE}</b>
         </p>
         <BarCheckout url={SEVEN_CHECKOUT_URL} tracking={tracking}>
-          Book now
+          {CHECKOUT_LABEL}
         </BarCheckout>
       </StickyBar>
     </div>
