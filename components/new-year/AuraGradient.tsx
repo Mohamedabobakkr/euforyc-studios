@@ -36,9 +36,11 @@ import styles from './aura.module.css';
  * out from under it.
  *
  * It moves: the ribbon opens and closes along its length, for ever, and
- * swings a little about its centre. It never leaves the hero's middle row.
+ * swings a little about its centre. It never leaves the hero's middle row,
+ * and at that row's edges it is held to the artwork (EDGE_HOLD), so the
+ * window never cuts an open ribbon along a straight line.
  * Under the "777" it may open but never close, so the type always has the
- * ribbon behind it.
+ * ribbon behind it. With a mouse, it also opens towards the cursor.
  *
  * Kind to phones, as FlashGradient is: drawn at half the layout resolution or
  * less, 60 frames a second, a low-power context, paused when the tab is
@@ -196,6 +198,15 @@ const BREATH_SPEED = 0.8;
 /** How much of the opening is the travelling twist, and how much the breath */
 const TWIST_SHARE = 0.62;
 const BREATH_SHARE = 0.38;
+/**
+ * At the edges of the hero's middle row the ribbon is held to the artwork: it
+ * does not swing there and it does not open, though it may still close. The
+ * row's window cuts the ribbon off along a straight line, and a ribbon that
+ * has swung or opened into that line shows it; the artwork's own soft edge
+ * does not. The hold lets go over this share of the row's height, measured in
+ * from where the window is fully open, so the middle of the row moves freely.
+ */
+const EDGE_HOLD = 0.2;
 /** With a mouse: the ribbon opens towards the cursor. How strongly, and how wide the opening is (share of the hero's width) */
 const POINTER_PULL = 0.7;
 const POINTER_REACH = 0.16;
@@ -300,10 +311,14 @@ void main() {
   vec3 dir = uView * vec3((f.x * 2.0 - 1.0) * uRef.x, (1.0 - f.y * 2.0) * uRef.y, -1.0);
   vec3 vp = (uSphere * (64.0 * normalize(dir))) * 0.03;
 
+  // How free the ribbon is here: held at the edges of the hero's middle row,
+  // let go a little way in
+  float free = smoothstep(0.0, ${glsl(EDGE_HOLD)} * (uWindow.w - uWindow.x), min(f.y - uWindow.y, uWindow.z - f.y));
+
   // The approved frame, bent a little by the drift. The bending is measured
   // from the ribbon's centre, so there it is always nil.
   float n = noise(vp + ${glsl(REST_TIME)});
-  n += uSway * (noise(vp * ${glsl(SWAY_SCALE)} + uTime) - noise(uAnchor * ${glsl(SWAY_SCALE)} + uTime));
+  n += uSway * free * (noise(vp * ${glsl(SWAY_SCALE)} + uTime) - noise(uAnchor * ${glsl(SWAY_SCALE)} + uTime));
   float ux = (cos(n) * vp.x - sin(n) * vp.y) * 0.05;
 
   // The opening, from -1 (wide open) to 1 (closed to a line): a twist that
@@ -315,6 +330,8 @@ void main() {
   w = clamp(w, -1.0, 1.0);
   // Where type sits on the ribbon it never closes
   w = mix(w, min(w, 0.0), uPin * (1.0 - smoothstep(0.1, 0.3, abs(f.x - 0.5))));
+  // At the row's edges it may close but not open
+  w = max(w, 0.0) + min(w, 0.0) * free;
   w *= uOpen;
   float g = ${glsl(REST_GAMMA)} * exp(w * mix(${glsl(OPEN_REACH)}, ${glsl(CLOSE_REACH)}, step(0.0, w)));
 
