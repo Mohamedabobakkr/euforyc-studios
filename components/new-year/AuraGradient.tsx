@@ -545,7 +545,6 @@ export default function AuraGradient({
           <picture>
             <source media="(orientation: portrait)" srcSet={STILLS[tone].portrait} />
             {/* The pre-sized file itself (tools/static-images.mjs), in the one width a soft gradient needs: next/image would ask for three times as much on a phone */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={styles.still} src={STILLS[tone].landscape} alt="" decoding="async" fetchPriority="high" />
           </picture>
         </div>

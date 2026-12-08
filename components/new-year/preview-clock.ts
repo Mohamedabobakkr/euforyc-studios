@@ -26,3 +26,6 @@ export function previewClockShiftMs(env: Env = process.env): number {
   const minutes = Number(raw);
   return Number.isFinite(minutes) ? Math.round(minutes * 60_000) : 0;
 }
+
+/** The time as the two pages read it on the server: the real time, plus the preview shift where one is allowed */
+export const newYearNow = (env: Env = process.env) => Date.now() + previewClockShiftMs(env);

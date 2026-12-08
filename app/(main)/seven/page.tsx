@@ -13,7 +13,7 @@ import type { Metadata } from 'next';
 import SevenPage from '@/components/new-year/SevenPage';
 import { daysLeft, phaseAt } from '@/components/new-year/clock';
 import { hideIfEnded, withoutImages } from '@/components/new-year/page-helpers';
-import { previewClockShiftMs } from '@/components/new-year/preview-clock';
+import { newYearNow, previewClockShiftMs } from '@/components/new-year/preview-clock';
 import {
   SEVEN_CLASSES,
   SEVEN_CONTENT_NAME,
@@ -40,7 +40,7 @@ export function generateMetadata(): Metadata {
     description: `${SEVEN_CLASSES} group classes for £${SEVEN_PRICE} at Euforyc Studios, Edgware. Explore all seven class types and find the one that feels like yours. ${SEVEN_VALID_DAYS} days from purchase. Available until ${SEVEN_END_DATE}.`,
     path: SEVEN_PATH,
     // Not indexed until the checkout link is in place, or once the offer has closed
-    noindex: SEVEN_HAS_PLACEHOLDERS || sevenEnded(Date.now() + previewClockShiftMs()),
+    noindex: SEVEN_HAS_PLACEHOLDERS || sevenEnded(newYearNow()),
   });
   return {
     ...shared,
@@ -52,7 +52,7 @@ export function generateMetadata(): Metadata {
 export default function SevenRoute() {
   // The preview clock shift: 0 in production (components/new-year/preview-clock.ts)
   const clockShiftMs = previewClockShiftMs();
-  const now = Date.now() + clockShiftMs;
+  const now = newYearNow();
 
   return (
     <>

@@ -14,7 +14,7 @@ import type { Metadata, Viewport } from 'next';
 import ResetPage from '@/components/new-year/ResetPage';
 import { daysLeft, phaseAt } from '@/components/new-year/clock';
 import { hideIfEnded, withoutImages } from '@/components/new-year/page-helpers';
-import { previewClockShiftMs } from '@/components/new-year/preview-clock';
+import { newYearNow, previewClockShiftMs } from '@/components/new-year/preview-clock';
 import {
   RESET_CLOSE_DATE,
   RESET_ENDS_AT,
@@ -41,7 +41,7 @@ export function generateMetadata(): Metadata {
     description: `Not a resolution. A reset. Six weeks, ${RESET_PLACES} women, one start date: ${RESET_START_DATE} at Euforyc Studios, Edgware. Two options, from £${RESET_OPTIONS[0].price}. Sign-up closes ${RESET_CLOSE_DATE}.`,
     path: RESET_PATH,
     // Not indexed until both checkout links are in place, or once sign-up has closed
-    noindex: RESET_HAS_PLACEHOLDERS || resetEnded(Date.now() + previewClockShiftMs()),
+    noindex: RESET_HAS_PLACEHOLDERS || resetEnded(newYearNow()),
   });
   return {
     ...shared,
@@ -58,7 +58,7 @@ export const viewport: Viewport = {
 export default function ResetRoute() {
   // The preview clock shift: 0 in production (components/new-year/preview-clock.ts)
   const clockShiftMs = previewClockShiftMs();
-  const now = Date.now() + clockShiftMs;
+  const now = newYearNow();
 
   return (
     <>

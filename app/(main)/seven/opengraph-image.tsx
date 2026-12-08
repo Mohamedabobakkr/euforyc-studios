@@ -28,7 +28,6 @@ export default async function Image() {
     (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', backgroundColor: CREAM, color: INK }}>
         {/* The artwork, stretched to the card as it is to the page's hero: the ribbon runs from the upper left to the lower right */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={artSrc} alt="" width={size.width} height={size.height} style={{ position: 'absolute', top: 0, left: 0 }} />
         <div style={{ position: 'absolute', top: 56, right: 64, display: 'flex', fontSize: 22, letterSpacing: 6 }}>
           EUFORYC STUDIOS
