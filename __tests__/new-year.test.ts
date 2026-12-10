@@ -27,6 +27,7 @@ import {
   RESET_PLACES_PER_OPTION,
   RESET_PLUS_CHECKOUT_URL,
   RESET_SMALL_PRINT,
+  RESET_START_RULE,
   RESET_STEPS,
   canBook,
   nutritionLine,
@@ -182,7 +183,7 @@ describe('The Euforyc Reset: sign-up closes Sunday 3 January 2027, 23:59:59 in L
     expect(resetEnded(RESET_LAST_SECOND + 999)).toBe(false);
   });
 
-  it('is closed from midnight, the day everyone starts', () => {
+  it('is closed from midnight', () => {
     expect(resetEnded(RESET_ENDS_AT)).toBe(true);
     expect(resetEnded(Date.UTC(2027, 0, 4, 9))).toBe(true);
   });
@@ -202,7 +203,24 @@ describe('The Euforyc Reset: sign-up closes Sunday 3 January 2027, 23:59:59 in L
     expect(RESET_OPTIONS[0].includes.join(' ')).not.toMatch(/massage/i);
   });
 
-  it('has 20 places, 10 for each option', () => {
+  it('starts each customer’s six weeks from their own first class: no shared start date, no number of places', () => {
+    expect(RESET_START_RULE).toBe('Your six weeks start from your first class.');
+    expect(RESET_STEPS[RESET_STEPS.length - 1]).toBe('Book your first class when you are ready. Your six weeks start from that class.');
+    expect(RESET_SMALL_PRINT[0]).toBe('The Euforyc Reset lasts six weeks from your first class.');
+    expect(RESET_FAQS.find((faq) => faq.question === 'When does it start?')?.answer).toBe(
+      'Whenever you like. Your six weeks start from your first class, so you can begin before Christmas or in January. Sign-up closes on Sunday 3 January 2027 at 23:59, UK time.'
+    );
+    const words = [
+      ...RESET_OPTIONS.flatMap((option) => [option.name, option.lead, option.tag ?? '', ...option.includes]),
+      ...RESET_DIFFERENCE,
+      ...RESET_STEPS,
+      ...RESET_FAQS.flatMap((faq) => [faq.question, faq.answer]),
+      ...RESET_SMALL_PRINT,
+    ].join(' ');
+    expect(words).not.toMatch(/together|4 January|14 February|one start date|\d+ women|places/i);
+  });
+
+  it('keeps its old cap of 20 places, 10 for each option, unused for now', () => {
     expect(RESET_PLACES).toBe(RESET_PLACES_PER_OPTION * RESET_OPTIONS.length);
   });
 

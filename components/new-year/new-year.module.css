@@ -682,46 +682,6 @@
   color: var(--ny-dim);
 }
 
-/* ---------- /reset: three numbers ---------- */
-
-.numbers {
-  display: grid;
-  /* The date is the widest of the three */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
-  margin: var(--sp-5) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--ny-line);
-  border-bottom: 1px solid var(--ny-line);
-}
-
-.numbers li {
-  display: grid;
-  gap: 10px;
-  padding: 20px 0 18px;
-}
-
-.numbers li + li {
-  padding-left: var(--sp-3);
-  border-left: 1px solid var(--ny-line);
-}
-
-.numbers b {
-  font-family: var(--eu-display);
-  font-weight: 400;
-  font-size: clamp(30px, 9vw, 44px);
-  font-variant-numeric: lining-nums;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.numbers :global(.eu-cap) {
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--ny-quiet);
-}
-
 /* ---------- /reset: the two options ---------- */
 
 .options {

@@ -14,9 +14,9 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
 import { auraForCard } from '@/components/new-year/og-art';
-import { RESET_NAME, RESET_PLACES, RESET_START_DAY } from '@/components/new-year/reset';
+import { RESET_NAME } from '@/components/new-year/reset';
 
-export const alt = `${RESET_NAME}. Not a resolution. A reset. Six weeks, ${RESET_PLACES} women, one start date: ${RESET_START_DAY}.`;
+export const alt = `${RESET_NAME}. Not a resolution. A reset. Six weeks. Your start date.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -54,7 +54,7 @@ export default async function Image() {
           </div>
           <div style={{ display: 'flex', marginTop: 8, fontSize: 54, letterSpacing: -1 }}>Not a resolution. A reset.</div>
           <div style={{ display: 'flex', marginTop: 6, fontSize: 25, color: 'rgba(255, 252, 242, 0.8)' }}>
-            {`Six weeks. ${RESET_PLACES} women. Starts ${RESET_START_DAY}.`}
+            Six weeks. Your start date.
           </div>
         </div>
       </div>

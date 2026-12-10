@@ -23,8 +23,6 @@ import {
   RESET_NAME,
   RESET_OPTIONS,
   RESET_PATH,
-  RESET_PLACES,
-  RESET_START_DATE,
   resetEnded,
 } from '@/components/new-year/reset';
 import { pageMetadata } from '@/lib/site';
@@ -41,7 +39,7 @@ const TITLE = `${RESET_NAME}: a six-week New Year programme`;
 export function generateMetadata(): Metadata {
   const shared = pageMetadata({
     title: TITLE,
-    description: `Not a resolution. A reset. Six weeks, ${RESET_PLACES} women, one start date: ${RESET_START_DATE} at Euforyc Studios, Edgware. Two options, from £${RESET_OPTIONS[0].price}. Sign-up closes ${RESET_CLOSE_DATE}.`,
+    description: `Not a resolution. A reset. Six weeks of Pilates and nutrition at Euforyc Studios, Edgware, starting from your first class. Two options, from £${RESET_OPTIONS[0].price}. Sign-up closes ${RESET_CLOSE_DATE}.`,
     path: RESET_PATH,
     // Not indexed until both checkout links are in place, or once sign-up has closed
     noindex: RESET_HAS_PLACEHOLDERS || resetEnded(newYearNow()),

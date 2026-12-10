@@ -21,12 +21,8 @@ import {
   RESET_NUTRITION_LINE,
   RESET_OPTIONS,
   RESET_PATH,
-  RESET_PLACES,
-  RESET_PLACES_PER_OPTION,
   RESET_SMALL_PRINT,
-  RESET_START_DAY,
   RESET_STEPS,
-  RESET_WEEKS,
   canBook,
   placesLeftLabel,
   resetTracking,
@@ -96,8 +92,8 @@ export default function ResetPage({
           <h1 className={`${styles.heroTitle} ${styles.heroTitleTall}`}>
             Not a resolution. <br />A <em>reset.</em>
           </h1>
-          <p className={styles.heroLine}>Six weeks. {RESET_PLACES} women. One start date.</p>
-          <p className={styles.heroStart}>Starts {RESET_START_DAY}</p>
+          <p className={styles.heroLine}>Six weeks. Your start date.</p>
+          <p className={styles.heroStart}>Starts from your first class</p>
           <div className={styles.heroCta} ref={heroButton}>
             <PillLink href={`#${RESET_OPTIONS_ID}`} variant="cream" dot className="eu-btn--block">
               {RESET_CHOOSE_LABEL}
@@ -106,25 +102,7 @@ export default function ResetPage({
         </div>
       </section>
 
-      <div className={styles.column}>
-        {/* 2. Three numbers */}
-        <ul className={styles.numbers}>
-          <li>
-            <b>{RESET_WEEKS}</b>
-            <span className="eu-cap">weeks</span>
-          </li>
-          <li>
-            <b>{RESET_PLACES}</b>
-            <span className="eu-cap">women</span>
-          </li>
-          <li>
-            <b>4 Jan</b>
-            <span className="eu-cap">starts Monday</span>
-          </li>
-        </ul>
-      </div>
-
-      {/* 3. The two options: The Reset first. Stacked on a phone, side by side from a tablet up. */}
+      {/* 2. The two options: The Reset first. Stacked on a phone, side by side from a tablet up. */}
       <section id={RESET_OPTIONS_ID} className={styles.options} aria-labelledby="reset-options">
         <h2 id="reset-options" className="eu-sr-only">
           {RESET_CHOOSE_LABEL}
@@ -160,7 +138,7 @@ export default function ResetPage({
       </section>
 
       <div className={styles.column}>
-        {/* 4. The difference, in the studio's own words */}
+        {/* 3. The difference, in the studio's own words */}
         <section className={styles.section}>
           <h2 className={styles.heading}>
             What’s the <em>difference?</em>
@@ -172,10 +150,10 @@ export default function ResetPage({
           ))}
         </section>
 
-        {/* 5. The studio itself, and what clients say about it */}
+        {/* 4. The studio itself, and what clients say about it */}
         <InsideEuforyc id="reset-inside" inside={inside} />
 
-        {/* 6. The deadline: the early bird's while it lasts, then sign-up closing */}
+        {/* 5. The deadline: the early bird's while it lasts, then sign-up closing */}
         {earlyBird ? (
           <Deadline
             key="early-bird"
@@ -187,9 +165,6 @@ export default function ResetPage({
             until="until the early bird ends"
           >
             <p className={styles.deadlineNote}>{earlyBird.line}.</p>
-            <p className={styles.deadlineNote}>
-              {RESET_PLACES} places. {RESET_PLACES_PER_OPTION} per option.
-            </p>
           </Deadline>
         ) : (
           <Deadline
@@ -200,14 +175,10 @@ export default function ResetPage({
             endsAt={RESET_ENDS_AT}
             shiftMs={clockShiftMs}
             until="until sign-up for the Reset closes"
-          >
-            <p className={styles.deadlineNote}>
-              {RESET_PLACES} places. {RESET_PLACES_PER_OPTION} per option.
-            </p>
-          </Deadline>
+          />
         )}
 
-        {/* 7. How it works */}
+        {/* 6. How it works */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>How it works</h2>
           <ol className={styles.steps}>
@@ -217,7 +188,7 @@ export default function ResetPage({
           </ol>
         </section>
 
-        {/* 8. Questions */}
+        {/* 7. Questions */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>Questions</h2>
           <dl className={styles.faq}>
@@ -230,7 +201,7 @@ export default function ResetPage({
           </dl>
         </section>
 
-        {/* 9. Small print */}
+        {/* 8. Small print */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>Small print</h2>
           <ul className={styles.terms}>

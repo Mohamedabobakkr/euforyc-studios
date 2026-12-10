@@ -4,8 +4,8 @@
  * there.
  *
  * Every fact about the programme is in this file and nowhere else: the two
- * options and what is in them, the prices, the dates, the places and the two
- * Momence checkout links.
+ * options and what is in them, the prices, when the six weeks start, the last
+ * day to buy and the two Momence checkout links.
  *
  * While either checkout link is null, its checkout button is drawn as a marked
  * "link pending" pill, never as a link, and the page stays out of search
@@ -43,14 +43,16 @@ export const RESET_PLUS_PLACES_LEFT: number | null = null;
 // ---------------------------------------------------------------------------
 
 export const RESET_WEEKS = 6;
+
+// CONFIRM with Malak: is there still a cap on places? Unused for now.
 export const RESET_PLACES = 20;
 export const RESET_PLACES_PER_OPTION = 10;
 
-// Everyone starts together, and the six weeks end, on these days
-export const RESET_START_DAY = 'Monday 4 January';
-export const RESET_START_DATE = 'Monday 4 January 2027';
-export const RESET_END_DATE = 'Sunday 14 February 2027';
+// When the six weeks start: each customer's own first class (Momence activates
+// the pack on first use, for 42 days). There is no shared start date.
+export const RESET_START_RULE = 'Your six weeks start from your first class.';
 
+// CONFIRM: is 3 January still the last day to buy?
 // Last purchase: Sunday 3 January 2027, 23:59:59 London time
 export const RESET_LAST_SECOND = londonLastSecond(2027, 1, 3);
 export const RESET_ENDS_AT = endOf(RESET_LAST_SECOND);
@@ -232,7 +234,7 @@ export const RESET_STEPS = [
   'Choose The Reset or The Reset Plus and check out.',
   // CONFIRM: this step's wording, with Malak
   'We’ll be in touch to book your first consultation and assessment.',
-  `${RESET_START_DAY}: everyone starts together.`,
+  'Book your first class when you are ready. Your six weeks start from that class.',
 ];
 
 export interface ResetFaq {
@@ -251,8 +253,8 @@ export const RESET_FAQS: ResetFaq[] = [
     answer: 'Every group class counts towards your 12 or 18 classes.',
   },
   {
-    question: 'What are the dates?',
-    answer: `Everyone starts together on ${RESET_START_DATE}, and the six weeks end on ${RESET_END_DATE}. Sign-up closes on ${RESET_CLOSE_DATE} at 23:59, UK time.`,
+    question: 'When does it start?',
+    answer: `Whenever you like. Your six weeks start from your first class, so you can begin before Christmas or in January. Sign-up closes on ${RESET_CLOSE_DATE} at 23:59, UK time.`,
   },
   {
     question: 'Can beginners join?',
@@ -262,9 +264,8 @@ export const RESET_FAQS: ResetFaq[] = [
 
 /** Small print: the facts above and nothing else */
 export const RESET_SMALL_PRINT = [
-  `${RESET_NAME} runs for six weeks, from ${RESET_START_DATE} to ${RESET_END_DATE}. Everyone starts together.`,
+  `${RESET_NAME} lasts six weeks from your first class.`,
   `Sign-up closes on ${RESET_CLOSE_DATE} at 23:59, UK time.`,
-  `${RESET_PLACES} places in total: ${RESET_PLACES_PER_OPTION} for The Reset and ${RESET_PLACES_PER_OPTION} for The Reset Plus.`,
   'For new clients and non-members only.',
   `The Reset is £${RESET_OPTIONS[0].price}. The Reset Plus is £${RESET_OPTIONS[1].price}.`,
 ];
