@@ -6,7 +6,7 @@ import { CHECKOUT_LABEL } from './labels';
 import AuraGradient from './AuraGradient';
 import type { Phase } from './clock';
 import styles from './new-year.module.css';
-import { BarCheckout, Checkout, Closed, Deadline, StickyBar, useStickyBar } from './parts';
+import { BarCheckout, Checkout, Closed, StickyBar, useStickyBar } from './parts';
 import {
   SEVEN_AFTER,
   SEVEN_CARD_LINES,
@@ -21,10 +21,10 @@ import {
   SEVEN_PER_CLASS,
   SEVEN_PRICE,
   SEVEN_SMALL_PRINT,
+  SEVEN_START_WORDS,
   SEVEN_STEPS,
   SEVEN_STUDIO_ADDRESS,
   SEVEN_STUDIO_LINES,
-  SEVEN_VALID_DAYS,
   sevenTracking,
 } from './seven';
 import { useOfferClock } from './useOfferClock';
@@ -45,7 +45,9 @@ export default function SevenPage({
   server: { phase: Phase; days: number };
   clockShiftMs: number;
 }) {
-  const { phase, days } = useOfferClock(SEVEN_ENDS_AT, clockShiftMs, server);
+  // Only whether the offer is still on: /seven shows no time left. Its end
+  // date is in the hero's note and the small print.
+  const { phase } = useOfferClock(SEVEN_ENDS_AT, clockShiftMs, server);
   const live = phase !== 'ended';
 
   const heroButton = useRef<HTMLDivElement>(null);
@@ -88,7 +90,7 @@ export default function SevenPage({
             <Checkout url={SEVEN_CHECKOUT_URL} tracking={tracking} variant="ink" />
           </div>
           <p className={`eu-cap ${styles.heroNote}`}>
-            <span>{SEVEN_VALID_DAYS} days from purchase</span> <i aria-hidden="true">·</i>{' '}
+            <span>{SEVEN_START_WORDS.short}</span> <i aria-hidden="true">·</i>{' '}
             <span>Available until {SEVEN_END_DAY}</span>
           </p>
         </div>
@@ -135,17 +137,7 @@ export default function SevenPage({
           </ol>
         </section>
 
-        {/* 4. The deadline */}
-        <Deadline
-          label={`Available until ${SEVEN_END_DAY}`}
-          phase={phase}
-          days={days}
-          endsAt={SEVEN_ENDS_AT}
-          shiftMs={clockShiftMs}
-          until="until the Seven closes"
-        />
-
-        {/* 5. How it works */}
+        {/* 4. How it works */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>How it works</h2>
           <ol className={styles.steps}>
@@ -155,7 +147,7 @@ export default function SevenPage({
           </ol>
         </section>
 
-        {/* 6. After the pack */}
+        {/* 5. After the pack */}
         <section className={styles.section}>
           <h2 className={styles.heading}>
             And <em>after?</em>
@@ -163,7 +155,7 @@ export default function SevenPage({
           <p className={styles.text}>{SEVEN_AFTER}</p>
         </section>
 
-        {/* 7. The studio */}
+        {/* 6. The studio */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>The studio</h2>
           <ul className={styles.statement}>
@@ -174,7 +166,7 @@ export default function SevenPage({
           <p className={styles.address}>{SEVEN_STUDIO_ADDRESS}</p>
         </section>
 
-        {/* 8. Small print */}
+        {/* 7. Small print */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>Small print</h2>
           <ul className={styles.terms}>

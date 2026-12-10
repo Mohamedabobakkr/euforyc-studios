@@ -24,7 +24,7 @@ import {
   SEVEN_OFFER_ID,
   SEVEN_PATH,
   SEVEN_PRICE,
-  SEVEN_VALID_DAYS,
+  SEVEN_START_WORDS,
   sevenEnded,
 } from '@/components/new-year/seven';
 import { pageMetadata } from '@/lib/site';
@@ -37,7 +37,7 @@ export const revalidate = 300;
 export function generateMetadata(): Metadata {
   const shared = pageMetadata({
     title: `${SEVEN_NAME}: ${SEVEN_CLASSES} classes for £${SEVEN_PRICE}`,
-    description: `${SEVEN_CLASSES} group classes for £${SEVEN_PRICE} at Euforyc Studios, Edgware. Explore all seven class types and find the one that feels like yours. ${SEVEN_VALID_DAYS} days from purchase. Available until ${SEVEN_END_DATE}.`,
+    description: `${SEVEN_CLASSES} group classes for £${SEVEN_PRICE} at Euforyc Studios, Edgware. Explore all seven class types and find the one that feels like yours. ${SEVEN_START_WORDS.short}. Available until ${SEVEN_END_DATE}.`,
     path: SEVEN_PATH,
     // Not indexed until the checkout link is in place, or once the offer has closed
     noindex: SEVEN_HAS_PLACEHOLDERS || sevenEnded(newYearNow()),

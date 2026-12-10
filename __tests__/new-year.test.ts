@@ -41,8 +41,11 @@ import {
   SEVEN_PER_CLASS,
   SEVEN_PRICE,
   SEVEN_SMALL_PRINT,
+  SEVEN_START_WORDS,
+  SEVEN_STARTS_ON,
   SEVEN_STEPS,
   sevenEnded,
+  sevenStartWords,
   sevenTracking,
 } from '@/components/new-year/seven';
 import { resolveMomenceId } from '@/lib/momence-pricing';
@@ -99,10 +102,35 @@ describe('The Euforyc Seven: on sale until Sunday 31 January 2027, 23:59:59 in L
     }
   });
 
-  it('counts the 14 days from purchase and never from the first class', () => {
+  it('says when the 14 days start from one switch, in every line that says so', () => {
     const words = [...SEVEN_CARD_LINES, ...SEVEN_STEPS, ...SEVEN_SMALL_PRINT, SEVEN_AFTER].join(' ');
-    expect(words).toContain('14 days from purchase');
+    expect(SEVEN_START_WORDS).toEqual(sevenStartWords(SEVEN_STARTS_ON));
+    expect(SEVEN_CARD_LINES).toContain(SEVEN_START_WORDS.short);
+    expect(SEVEN_STEPS[1]).toBe(SEVEN_START_WORDS.step);
+    expect(SEVEN_SMALL_PRINT).toContain(SEVEN_START_WORDS.smallPrint);
+    // Nothing else on the page says when they start
+    const otherwise = sevenStartWords(SEVEN_STARTS_ON === 'purchase' ? 'first-class' : 'purchase');
+    for (const line of Object.values(otherwise)) expect(words).not.toContain(line);
+  });
+
+  it('counts the 14 days from purchase: today’s wording', () => {
+    const words = Object.values(sevenStartWords('purchase')).join(' ');
+    expect(sevenStartWords('purchase')).toEqual({
+      short: '14 days from purchase',
+      step: 'Book your first class straight away: your 14 days start the day you buy.',
+      smallPrint: 'Valid for 14 days from the day of purchase.',
+    });
     expect(words).not.toMatch(/first class you|from your first class|whenever/i);
+  });
+
+  it('counts the 14 days from the first class, when the switch says so', () => {
+    const words = Object.values(sevenStartWords('first-class')).join(' ');
+    expect(sevenStartWords('first-class')).toEqual({
+      short: '14 days from your first class',
+      step: 'Buy now and start whenever you’re ready: your 14 days begin at your first class.',
+      smallPrint: 'Valid for 14 days from your first class.',
+    });
+    expect(words).not.toMatch(/purchase|the day you buy/i);
   });
 
   it('gives no number of people per class', () => {

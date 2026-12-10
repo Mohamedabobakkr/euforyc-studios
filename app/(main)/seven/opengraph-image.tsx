@@ -10,7 +10,7 @@
 import { ImageResponse } from 'next/og';
 
 import { auraForCard } from '@/components/new-year/og-art';
-import { SEVEN_CLASSES, SEVEN_END_DAY, SEVEN_NAME, SEVEN_PRICE, SEVEN_VALID_DAYS } from '@/components/new-year/seven';
+import { SEVEN_CLASSES, SEVEN_END_DAY, SEVEN_NAME, SEVEN_PRICE, SEVEN_START_WORDS } from '@/components/new-year/seven';
 
 export const alt = `${SEVEN_NAME}: ${SEVEN_CLASSES} classes for £${SEVEN_PRICE} at Euforyc Studios. Available until ${SEVEN_END_DAY}.`;
 export const size = { width: 1200, height: 630 };
@@ -38,7 +38,7 @@ export default async function Image() {
             {`${SEVEN_CLASSES} classes for £${SEVEN_PRICE}`}
           </div>
           <div style={{ display: 'flex', marginTop: 6, fontSize: 25, color: SAGE }}>
-            {`${SEVEN_VALID_DAYS} days from purchase. Available until ${SEVEN_END_DAY}.`}
+            {`${SEVEN_START_WORDS.short}. Available until ${SEVEN_END_DAY}.`}
           </div>
         </div>
       </div>

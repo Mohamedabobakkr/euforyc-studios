@@ -28,7 +28,7 @@ import {
   SEVEN_NAME,
   SEVEN_PATH,
   SEVEN_PRICE,
-  SEVEN_VALID_DAYS,
+  SEVEN_START_WORDS,
   sevenEnded,
 } from '@/components/new-year/seven';
 import { ORDERED_CLASS_TYPES } from '@/lib/classes';
@@ -67,7 +67,7 @@ export function GET() {
   const newYearLines = [
     SEVEN_HAS_PLACEHOLDERS || sevenEnded()
       ? ''
-      : `- [${SEVEN_NAME}](${SITE_URL}${SEVEN_PATH}): ${SEVEN_CLASSES} group classes for £${SEVEN_PRICE}, for non-members, one per person. Valid ${SEVEN_VALID_DAYS} days from purchase. On sale until ${SEVEN_END_DATE}, UK time`,
+      : `- [${SEVEN_NAME}](${SITE_URL}${SEVEN_PATH}): ${SEVEN_CLASSES} group classes for £${SEVEN_PRICE}, for non-members, one per person. Valid ${SEVEN_START_WORDS.short}. On sale until ${SEVEN_END_DATE}, UK time`,
     RESET_HAS_PLACEHOLDERS || resetEnded()
       ? ''
       : `- [${RESET_NAME}](${SITE_URL}${RESET_PATH}): a six-week New Year programme for women, for new clients and non-members, starting ${RESET_START_DATE}. ${RESET_OPTIONS.map((option) => `${option.name} £${option.price}`).join(', ')}. Sign-up closes ${RESET_CLOSE_DATE}, UK time`,
