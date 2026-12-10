@@ -730,6 +730,41 @@
   line-height: 1.4;
 }
 
+/* Who runs the nutrition consultations (reset.ts), closing the card's list */
+.optionNote {
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--opt-line);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--opt-quiet);
+}
+
+/* ---------- /reset: the early bird, while it lasts (reset.ts) ---------- */
+
+/* A slim banner above the two cards, across both of them on a wide screen.
+   Green with a hairline of cream, as the Reset Plus card is. */
+.earlyBird {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 13px 18px;
+  border: 1px solid var(--eu-line-light);
+  border-radius: 14px;
+  background: var(--eu-green);
+  color: var(--eu-cream);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* The same line on each card, above its button */
+.optionEarly {
+  margin: 0 0 var(--sp-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 @media (min-width: 820px) {
   .options {
     grid-template-columns: repeat(2, minmax(0, 1fr));

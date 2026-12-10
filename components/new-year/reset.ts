@@ -60,6 +60,81 @@ export const RESET_CLOSE_DATE = 'Sunday 3 January 2027';
 export const resetEnded = (now: number = Date.now()) => now >= RESET_ENDS_AT;
 
 // ---------------------------------------------------------------------------
+// Early bird. Leave as null and the page is exactly as it is without one.
+// Set it, and until the end of its `until` day (23:59:59 London time):
+//   - a slim banner above the two option cards: "Book by Sunday 20 December
+//     and get a free 1:1 Pilates session"
+//   - the same line on both cards, above their buttons
+//   - the deadline counts down to the end of the early bird, not to sign-up
+//     closing
+// From midnight that night the page is back as it is without one.
+// `until` is a day written 'YYYY-MM-DD', no later than the day sign-up closes.
+// A setting the page cannot use stops the build instead of showing anything
+// wrong.
+// ---------------------------------------------------------------------------
+export const RESET_EARLY_BIRD: { bonus: string; until: string } | null = null; // CONFIRM: e.g. { bonus: 'a free 1:1 Pilates session', until: '2026-12-20' }
+
+export interface ResetEarlyBird {
+  /** "a free 1:1 Pilates session" */
+  bonus: string;
+  /** "Sunday 20 December" */
+  day: string;
+  /** Its last second (23:59:59 in London on its day), and the moment it is over */
+  lastSecond: number;
+  endsAt: number;
+  /** "Book by Sunday 20 December and get a free 1:1 Pilates session" */
+  line: string;
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** The early bird as the page uses it, or null when there is none */
+export function resetEarlyBird(setting: { bonus: string; until: string } | null): ResetEarlyBird | null {
+  if (setting === null) return null;
+  const problem = (why: string) =>
+    new Error(`The Euforyc Reset: RESET_EARLY_BIRD ${why} (it is ${JSON.stringify(setting)})`);
+
+  const bonus = setting.bonus.trim();
+  if (!bonus) throw problem('needs a bonus');
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(setting.until.trim());
+  if (!match) throw problem("needs its last day written 'YYYY-MM-DD'");
+
+  const [year, month, date] = match.slice(1).map(Number);
+  // Noon, so the weekday is the same in London and in UTC
+  const noon = new Date(Date.UTC(year, month - 1, date, 12));
+  if (noon.getUTCMonth() !== month - 1 || noon.getUTCDate() !== date) throw problem('has a day that is not in the calendar');
+
+  // A winter day: London is on GMT (clock.ts)
+  const lastSecond = londonLastSecond(year, month, date);
+  const endsAt = endOf(lastSecond);
+  if (endsAt > RESET_ENDS_AT) throw problem(`ends after sign-up closes on ${RESET_CLOSE_DATE}`);
+
+  const day = `${WEEKDAYS[noon.getUTCDay()]} ${date} ${MONTHS[month - 1]}`;
+  return { bonus, day, lastSecond, endsAt, line: `Book by ${day} and get ${bonus}` };
+}
+
+export const RESET_EARLY_BIRD_OFFER = resetEarlyBird(RESET_EARLY_BIRD);
+
+// ---------------------------------------------------------------------------
+// Who runs the nutrition consultations. Leave as null and the page says
+// nothing about it. Set a name and both cards show one line under what they
+// include: "Nutrition consultations with <name>".
+// ---------------------------------------------------------------------------
+export const RESET_NUTRITION_BY: string | null = null; // CONFIRM who runs the consultations
+
+/** "Nutrition consultations with <name>", or null while no name is set */
+export function nutritionLine(name: string | null): string | null {
+  const trimmed = name?.trim();
+  return trimmed ? `Nutrition consultations with ${trimmed}` : null;
+}
+
+export const RESET_NUTRITION_LINE = nutritionLine(RESET_NUTRITION_BY);
+
+// ---------------------------------------------------------------------------
 // The two options
 // ---------------------------------------------------------------------------
 

@@ -17,6 +17,7 @@ import { hideIfEnded, withoutImages } from '@/components/new-year/page-helpers';
 import { newYearNow, previewClockShiftMs } from '@/components/new-year/preview-clock';
 import {
   RESET_CLOSE_DATE,
+  RESET_EARLY_BIRD_OFFER,
   RESET_ENDS_AT,
   RESET_HAS_PLACEHOLDERS,
   RESET_NAME,
@@ -59,6 +60,8 @@ export default function ResetRoute() {
   // The preview clock shift: 0 in production (components/new-year/preview-clock.ts)
   const clockShiftMs = previewClockShiftMs();
   const now = newYearNow();
+  // With no early bird set, a time long past: its clock says "ended"
+  const earlyBirdEndsAt = RESET_EARLY_BIRD_OFFER?.endsAt ?? 0;
 
   return (
     <>
@@ -69,6 +72,7 @@ export default function ResetRoute() {
       <div id="page-content-meta" hidden data-content-name={TITLE} data-content-type="offer" data-content-category={RESET_PATH} />
       <ResetPage
         server={{ phase: phaseAt(RESET_ENDS_AT, now), days: daysLeft(RESET_ENDS_AT, now) }}
+        earlyBirdServer={{ phase: phaseAt(earlyBirdEndsAt, now), days: daysLeft(earlyBirdEndsAt, now) }}
         clockShiftMs={clockShiftMs}
       />
     </>

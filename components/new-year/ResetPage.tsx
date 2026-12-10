@@ -12,9 +12,11 @@ import { BarCheckout, Checkout, Closed, Deadline, StickyBar, useStickyBar } from
 import {
   RESET_CLOSE_DAY,
   RESET_DIFFERENCE,
+  RESET_EARLY_BIRD_OFFER,
   RESET_ENDS_AT,
   RESET_FAQS,
   RESET_NAME,
+  RESET_NUTRITION_LINE,
   RESET_OPTIONS,
   RESET_PATH,
   RESET_PLACES,
@@ -37,19 +39,27 @@ const OPTIONS_ID = 'options';
  * a checkout, and nothing above the small print leads anywhere else. The
  * facts are in reset.ts.
  *
- * `server` is what the page's HTML was built with; the visitor's own clock
- * takes over as soon as the page is running. `clockShiftMs` is the preview
- * clock shift (preview-clock.ts): 0 in production.
+ * `server` is what the page's HTML was built with, for sign-up closing, and
+ * `earlyBirdServer` the same for the early bird (reset.ts); the visitor's own
+ * clock takes over as soon as the page is running. `clockShiftMs` is the
+ * preview clock shift (preview-clock.ts): 0 in production.
  */
 export default function ResetPage({
   server,
+  earlyBirdServer,
   clockShiftMs,
 }: {
   server: { phase: Phase; days: number };
+  earlyBirdServer: { phase: Phase; days: number };
   clockShiftMs: number;
 }) {
   const { phase, days } = useOfferClock(RESET_ENDS_AT, clockShiftMs, server);
   const live = phase !== 'ended';
+
+  // The early bird, while it lasts: null when none is set or once it is over.
+  // With none set, its clock reads a time long past and says "ended".
+  const earlyBirdClock = useOfferClock(RESET_EARLY_BIRD_OFFER?.endsAt ?? 0, clockShiftMs, earlyBirdServer);
+  const earlyBird = earlyBirdClock.phase !== 'ended' ? RESET_EARLY_BIRD_OFFER : null;
 
   const heroButton = useRef<HTMLDivElement>(null);
   const barShown = useStickyBar(heroButton, live);
@@ -116,6 +126,7 @@ export default function ResetPage({
         <h2 id="reset-options" className="eu-sr-only">
           Choose your Reset
         </h2>
+        {earlyBird && <p className={styles.earlyBird}>{earlyBird.line}</p>}
         {RESET_OPTIONS.map((option) => {
           const plus = option.id === 'reset-plus';
           const places = placesLeftLabel(option.placesLeft);
@@ -132,7 +143,9 @@ export default function ResetPage({
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {RESET_NUTRITION_LINE && <p className={styles.optionNote}>{RESET_NUTRITION_LINE}</p>}
               <div className={styles.optionFoot}>
+                {earlyBird && <p className={styles.optionEarly}>{earlyBird.line}</p>}
                 {places && <p className={styles.optionPlaces}>{places}</p>}
                 {canBook(option) && (
                   <Checkout url={option.checkoutUrl} tracking={resetTracking(option, RESET_PATH)} variant={plus ? 'cream' : 'ink'} />
@@ -156,19 +169,37 @@ export default function ResetPage({
           ))}
         </section>
 
-        {/* 5. The deadline */}
-        <Deadline
-          label={`Sign-up closes ${RESET_CLOSE_DAY}`}
-          phase={phase}
-          days={days}
-          endsAt={RESET_ENDS_AT}
-          shiftMs={clockShiftMs}
-          until="until sign-up for the Reset closes"
-        >
-          <p className={styles.deadlineNote}>
-            {RESET_PLACES} places. {RESET_PLACES_PER_OPTION} per option.
-          </p>
-        </Deadline>
+        {/* 5. The deadline: the early bird's while it lasts, then sign-up closing */}
+        {earlyBird ? (
+          <Deadline
+            key="early-bird"
+            label="Early bird"
+            phase={earlyBirdClock.phase}
+            days={earlyBirdClock.days}
+            endsAt={earlyBird.endsAt}
+            shiftMs={clockShiftMs}
+            until="until the early bird ends"
+          >
+            <p className={styles.deadlineNote}>{earlyBird.line}.</p>
+            <p className={styles.deadlineNote}>
+              {RESET_PLACES} places. {RESET_PLACES_PER_OPTION} per option.
+            </p>
+          </Deadline>
+        ) : (
+          <Deadline
+            key="sign-up"
+            label={`Sign-up closes ${RESET_CLOSE_DAY}`}
+            phase={phase}
+            days={days}
+            endsAt={RESET_ENDS_AT}
+            shiftMs={clockShiftMs}
+            until="until sign-up for the Reset closes"
+          >
+            <p className={styles.deadlineNote}>
+              {RESET_PLACES} places. {RESET_PLACES_PER_OPTION} per option.
+            </p>
+          </Deadline>
+        )}
 
         {/* 6. How it works */}
         <section className={styles.section}>

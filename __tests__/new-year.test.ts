@@ -13,10 +13,14 @@ import { previewClockShiftMs } from '@/components/new-year/preview-clock';
 import {
   RESET_CHECKOUT_URL,
   RESET_DIFFERENCE,
+  RESET_EARLY_BIRD,
+  RESET_EARLY_BIRD_OFFER,
   RESET_ENDS_AT,
   RESET_FAQS,
   RESET_HAS_PLACEHOLDERS,
   RESET_LAST_SECOND,
+  RESET_NUTRITION_BY,
+  RESET_NUTRITION_LINE,
   RESET_OPTIONS,
   RESET_PATH,
   RESET_PLACES,
@@ -25,7 +29,9 @@ import {
   RESET_SMALL_PRINT,
   RESET_STEPS,
   canBook,
+  nutritionLine,
   placesLeftLabel,
+  resetEarlyBird,
   resetEnded,
   resetTracking,
 } from '@/components/new-year/reset';
@@ -212,6 +218,41 @@ describe('The Euforyc Reset: sign-up closes Sunday 3 January 2027, 23:59:59 in L
     expect(canBook({ ...option, placesLeft: null })).toBe(true);
     expect(canBook({ ...option, placesLeft: 2 })).toBe(true);
     expect(canBook({ ...option, placesLeft: 0 })).toBe(false);
+  });
+
+  it('has no early bird until one is set, and then the page reads it from one place', () => {
+    expect(resetEarlyBird(null)).toBeNull();
+    expect(RESET_EARLY_BIRD_OFFER).toEqual(resetEarlyBird(RESET_EARLY_BIRD));
+  });
+
+  it('runs an early bird to the end of its day in London, with one line for the banner and the cards', () => {
+    const earlyBird = resetEarlyBird({ bonus: ' a free 1:1 Pilates session ', until: '2026-12-20' });
+    expect(earlyBird?.line).toBe('Book by Sunday 20 December and get a free 1:1 Pilates session');
+    expect(earlyBird?.day).toBe('Sunday 20 December');
+    expect(inLondon(earlyBird?.lastSecond ?? 0)).toBe('Sunday 20 December 2026 at 23:59:59');
+    expect(inLondon(earlyBird?.endsAt ?? 0)).toBe('Monday 21 December 2026 at 00:00:00');
+    expect(phaseAt(earlyBird?.endsAt ?? 0, Date.UTC(2026, 11, 10, 12))).toBe('open');
+    expect(phaseAt(earlyBird?.endsAt ?? 0, earlyBird?.endsAt ?? 0)).toBe('ended');
+  });
+
+  it('can run an early bird up to the day sign-up closes, and no later', () => {
+    expect(resetEarlyBird({ bonus: 'a bonus', until: '2027-01-03' })?.endsAt).toBe(RESET_ENDS_AT);
+    expect(resetEarlyBird({ bonus: 'a bonus', until: '2027-01-02' })?.day).toBe('Saturday 2 January');
+    expect(() => resetEarlyBird({ bonus: 'a bonus', until: '2027-01-04' })).toThrow(/after sign-up closes/);
+  });
+
+  it('stops the build on an early bird it cannot use', () => {
+    expect(() => resetEarlyBird({ bonus: 'a bonus', until: '20 December' })).toThrow(/YYYY-MM-DD/);
+    expect(() => resetEarlyBird({ bonus: 'a bonus', until: '2026-12-32' })).toThrow(/not in the calendar/);
+    expect(() => resetEarlyBird({ bonus: 'a bonus', until: '2026-02-30' })).toThrow(/not in the calendar/);
+    expect(() => resetEarlyBird({ bonus: '  ', until: '2026-12-20' })).toThrow(/needs a bonus/);
+  });
+
+  it('names whoever runs the nutrition consultations only once a name is set', () => {
+    expect(nutritionLine(null)).toBeNull();
+    expect(nutritionLine('  ')).toBeNull();
+    expect(nutritionLine(' A Name ')).toBe('Nutrition consultations with A Name');
+    expect(RESET_NUTRITION_LINE).toBe(nutritionLine(RESET_NUTRITION_BY));
   });
 
   it('asks at most four questions', () => {
