@@ -16,8 +16,9 @@
  * a body, detox or before and after.
  */
 import { endOf, londonLastSecond } from './clock';
+import { RESET_PATH } from './paths';
 
-export const RESET_PATH = '/reset';
+export { RESET_PATH };
 export const RESET_NAME = 'The Euforyc Reset';
 
 // ---------------------------------------------------------------------------

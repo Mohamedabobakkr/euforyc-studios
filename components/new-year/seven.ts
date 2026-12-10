@@ -16,8 +16,9 @@ import { getClassType } from '@/lib/classes';
 import { PRICING, STUDIO } from '@/lib/site';
 import { endOf, londonLastSecond } from './clock';
 import { CHECKOUT_LABEL } from './labels';
+import { SEVEN_PATH } from './paths';
 
-export const SEVEN_PATH = '/seven';
+export { SEVEN_PATH };
 export const SEVEN_NAME = 'The Euforyc Seven';
 
 // ---------------------------------------------------------------------------

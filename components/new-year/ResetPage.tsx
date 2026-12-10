@@ -3,7 +3,8 @@
 import { useRef } from 'react';
 
 import PillLink from '@/components/euforyc/PillLink';
-import { CHECKOUT_LABEL } from './labels';
+import { CHECKOUT_LABEL, RESET_CHOOSE_LABEL } from './labels';
+import { RESET_OPTIONS_ID } from './paths';
 import AuraGradient from './AuraGradient';
 import InsideEuforyc, { type InsideReviews } from './InsideEuforyc';
 import type { Phase } from './clock';
@@ -31,8 +32,6 @@ import {
   resetTracking,
 } from './reset';
 import { useOfferClock } from './useOfferClock';
-
-const OPTIONS_ID = 'options';
 
 /**
  * /reset: The Euforyc Reset. One goal: one of its two Momence checkouts. The
@@ -100,8 +99,8 @@ export default function ResetPage({
           <p className={styles.heroLine}>Six weeks. {RESET_PLACES} women. One start date.</p>
           <p className={styles.heroStart}>Starts {RESET_START_DAY}</p>
           <div className={styles.heroCta} ref={heroButton}>
-            <PillLink href={`#${OPTIONS_ID}`} variant="cream" dot className="eu-btn--block">
-              Choose your Reset
+            <PillLink href={`#${RESET_OPTIONS_ID}`} variant="cream" dot className="eu-btn--block">
+              {RESET_CHOOSE_LABEL}
             </PillLink>
           </div>
         </div>
@@ -126,9 +125,9 @@ export default function ResetPage({
       </div>
 
       {/* 3. The two options: The Reset first. Stacked on a phone, side by side from a tablet up. */}
-      <section id={OPTIONS_ID} className={styles.options} aria-labelledby="reset-options">
+      <section id={RESET_OPTIONS_ID} className={styles.options} aria-labelledby="reset-options">
         <h2 id="reset-options" className="eu-sr-only">
-          Choose your Reset
+          {RESET_CHOOSE_LABEL}
         </h2>
         {earlyBird && <p className={styles.earlyBird}>{earlyBird.line}</p>}
         {RESET_OPTIONS.map((option) => {
