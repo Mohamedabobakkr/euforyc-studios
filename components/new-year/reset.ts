@@ -122,10 +122,11 @@ export const RESET_EARLY_BIRD_OFFER = resetEarlyBird(RESET_EARLY_BIRD);
 
 // ---------------------------------------------------------------------------
 // Who runs the nutrition consultations. Leave as null and the page says
-// nothing about it. Set a name and both cards show one line under what they
-// include: "Nutrition consultations with <name>".
+// nothing about it. Set a name (or a description) and both cards show one
+// line under what they include: "Nutrition consultations with <name>".
+// Set by the owner on 10 December 2026.
 // ---------------------------------------------------------------------------
-export const RESET_NUTRITION_BY: string | null = null; // CONFIRM who runs the consultations
+export const RESET_NUTRITION_BY: string | null = 'our in-house nutritionist';
 
 /** "Nutrition consultations with <name>", or null while no name is set */
 export function nutritionLine(name: string | null): string | null {
