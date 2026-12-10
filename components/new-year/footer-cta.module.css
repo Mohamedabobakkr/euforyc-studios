@@ -1,11 +1,12 @@
-/* The footer's button on /seven and /reset (FooterCta.tsx).
+/* The footer's button on /seven (FooterCta.tsx). /reset has no end date, so
+   its footer simply shows "Choose your Reset" and needs nothing here.
 
-   On those two pages the footer holds two buttons and shows one: the page's
-   own while its live offer is on screen, and the footer's usual "Book a
-   class" once the offer has closed. The closed page has no [data-offer], and
-   a page whose HTML was built before the end marks <html> before it is drawn
-   (page-helpers.ts, hideIfEnded). Neither wrapper draws a box of its own: the
-   button inside sits in the footer exactly where the usual one does.
+   On /seven the footer holds two buttons and shows one: the page's own while
+   the offer is on screen, and the footer's usual "Book a class" once it has
+   closed. The closed page has no [data-offer], and a page whose HTML was
+   built before the end marks <html> before it is drawn (page-helpers.ts,
+   hideIfEnded). Neither wrapper draws a box of its own: the button inside
+   sits in the footer exactly where the usual one does.
 
    Kept apart from new-year.module.css: the footer is on every page, and this
    is all of the New Year it needs. */
@@ -18,12 +19,10 @@
   display: contents;
 }
 
-:global(html:not([data-seven-ended]):has([data-offer='seven'])) .offer[data-for='seven'],
-:global(html:not([data-reset-ended]):has([data-offer='reset'])) .offer[data-for='reset'] {
+:global(html:not([data-seven-ended]):has([data-offer='seven'])) .offer[data-for='seven'] {
   display: contents;
 }
 
-:global(html:not([data-seven-ended]):has([data-offer='seven'])) .usual[data-for='seven'],
-:global(html:not([data-reset-ended]):has([data-offer='reset'])) .usual[data-for='reset'] {
+:global(html:not([data-seven-ended]):has([data-offer='seven'])) .usual[data-for='seven'] {
   display: none;
 }

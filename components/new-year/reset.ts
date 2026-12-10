@@ -4,8 +4,11 @@
  * there.
  *
  * Every fact about the programme is in this file and nowhere else: the two
- * options and what is in them, the prices, when the six weeks start, the last
- * day to buy and the two Momence checkout links.
+ * options and what is in them, the prices, when the six weeks start and the
+ * two Momence checkout links.
+ *
+ * The Reset has no end date. It is on sale until the page is taken down by
+ * hand: there is no closing day, no countdown and no closed state.
  *
  * While either checkout link is null, its checkout button is drawn as a marked
  * "link pending" pill, never as a link, and the page stays out of search
@@ -44,23 +47,13 @@ export const RESET_PLUS_PLACES_LEFT: number | null = null;
 
 export const RESET_WEEKS = 6;
 
-// CONFIRM with Malak: is there still a cap on places? Unused for now.
+// "20 places": words on the page only, in the hero and the small print.
+// Nothing counts places or stops a sale at 20.
 export const RESET_PLACES = 20;
-export const RESET_PLACES_PER_OPTION = 10;
 
 // When the six weeks start: each customer's own first class (Momence activates
 // the pack on first use, for 42 days). There is no shared start date.
 export const RESET_START_RULE = 'Your six weeks start from your first class.';
-
-// CONFIRM: is 3 January still the last day to buy?
-// Last purchase: Sunday 3 January 2027, 23:59:59 London time
-export const RESET_LAST_SECOND = londonLastSecond(2027, 1, 3);
-export const RESET_ENDS_AT = endOf(RESET_LAST_SECOND);
-export const RESET_CLOSE_DAY = 'Sunday 3 January';
-export const RESET_CLOSE_DATE = 'Sunday 3 January 2027';
-
-/** True once sign-up has closed */
-export const resetEnded = (now: number = Date.now()) => now >= RESET_ENDS_AT;
 
 // ---------------------------------------------------------------------------
 // Early bird. Leave as null and the page is exactly as it is without one.
@@ -68,10 +61,10 @@ export const resetEnded = (now: number = Date.now()) => now >= RESET_ENDS_AT;
 //   - a slim banner above the two option cards: "Book by Sunday 20 December
 //     and get a free 1:1 Pilates session"
 //   - the same line on both cards, above their buttons
-//   - the deadline counts down to the end of the early bird, not to sign-up
-//     closing
+//   - a countdown to the end of the early bird, under the reviews
 // From midnight that night the page is back as it is without one.
-// `until` is a day written 'YYYY-MM-DD', no later than the day sign-up closes.
+// `until` is a day written 'YYYY-MM-DD', in winter (London on GMT: before the
+// clocks go forward in March, or after they go back in October).
 // A setting the page cannot use stops the build instead of showing anything
 // wrong.
 // ---------------------------------------------------------------------------
@@ -111,10 +104,18 @@ export function resetEarlyBird(setting: { bonus: string; until: string } | null)
   const noon = new Date(Date.UTC(year, month - 1, date, 12));
   if (noon.getUTCMonth() !== month - 1 || noon.getUTCDate() !== date) throw problem('has a day that is not in the calendar');
 
-  // A winter day: London is on GMT (clock.ts)
+  // London's last second is worked out on GMT (clock.ts), so the day has to be
+  // in winter: not from the last Sunday of March to the day before the last
+  // Sunday of October, when London is on BST
+  const lastSunday = (monthIndex: number) => {
+    const last = new Date(Date.UTC(year, monthIndex + 1, 0, 12));
+    return last.getUTCDate() - last.getUTCDay();
+  };
+  const onBst =
+    (month > 3 && month < 10) || (month === 3 && date >= lastSunday(2)) || (month === 10 && date < lastSunday(9));
+  if (onBst) throw problem('needs a winter day: London is on BST then, and its last second is worked out on GMT');
   const lastSecond = londonLastSecond(year, month, date);
   const endsAt = endOf(lastSecond);
-  if (endsAt > RESET_ENDS_AT) throw problem(`ends after sign-up closes on ${RESET_CLOSE_DATE}`);
 
   const day = `${WEEKDAYS[noon.getUTCDay()]} ${date} ${MONTHS[month - 1]}`;
   return { bonus, day, lastSecond, endsAt, line: `Book by ${day} and get ${bonus}` };
@@ -166,10 +167,7 @@ export const RESET_OPTIONS: ResetOption[] = [
     lead: '12 classes · 2 a week',
     tag: null,
     includes: [
-      // CONFIRM with Malak: this card and The Reset Plus's say "group Pilates classes", but the
-      // FAQ ("Which classes count?") says every group class counts, which takes in Barre and
-      // Belly Dance. Left as they are: one of the two needs changing to match the other.
-      '12 group Pilates classes (2 per week)',
+      '12 group classes (2 per week)',
       '1 private Pilates assessment',
       'Personalised movement plan',
       '3 private nutrition consultations (initial, midpoint and final)',
@@ -190,8 +188,7 @@ export const RESET_OPTIONS: ResetOption[] = [
     lead: '18 classes · 3 a week',
     tag: 'More classes + 60-minute massage',
     includes: [
-      // CONFIRM with Malak: "group Pilates classes" here, "every group class" in the FAQ (see The Reset)
-      '18 group Pilates classes (3 per week)',
+      '18 group classes (3 per week)',
       '1 private Pilates session (initial assessment)',
       'Personalised movement plan',
       '3 private nutrition consultations (initial, midpoint and final)',
@@ -245,16 +242,15 @@ export interface ResetFaq {
 export const RESET_FAQS: ResetFaq[] = [
   {
     question: 'Who is it for?',
-    answer: `${RESET_NAME} is a six-week New Year programme for women. It is open to new clients and non-members only.`,
+    answer: `${RESET_NAME} is a six-week New Year programme for women, open to everyone.`,
   },
   {
     question: 'Which classes count?',
-    // CONFIRM with Malak: the two cards say "group Pilates classes", this says every group class
-    answer: 'Every group class counts towards your 12 or 18 classes.',
+    answer: 'Every group class counts towards your 12 or 18 classes. 1:1 sessions are not included.',
   },
   {
     question: 'When does it start?',
-    answer: `Whenever you like. Your six weeks start from your first class, so you can begin before Christmas or in January. Sign-up closes on ${RESET_CLOSE_DATE} at 23:59, UK time.`,
+    answer: 'Whenever you like. Your six weeks start from your first class, so you can begin before Christmas or in January.',
   },
   {
     question: 'Can beginners join?',
@@ -265,8 +261,7 @@ export const RESET_FAQS: ResetFaq[] = [
 /** Small print: the facts above and nothing else */
 export const RESET_SMALL_PRINT = [
   `${RESET_NAME} lasts six weeks from your first class.`,
-  `Sign-up closes on ${RESET_CLOSE_DATE} at 23:59, UK time.`,
-  'For new clients and non-members only.',
+  `${RESET_PLACES} places.`,
   `The Reset is £${RESET_OPTIONS[0].price}. The Reset Plus is £${RESET_OPTIONS[1].price}.`,
 ];
 

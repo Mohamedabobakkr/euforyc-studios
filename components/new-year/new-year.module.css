@@ -66,10 +66,10 @@
   font-style: italic;
 }
 
-/* The offer has ended but the page's HTML is a few minutes old: it is hidden
-   until the page swaps in its closed state (see the two page.tsx files) */
-:global(html[data-seven-ended]) .live[data-offer='seven'],
-:global(html[data-reset-ended]) .live[data-offer='reset'] {
+/* The Seven has ended but the page's HTML is a few minutes old: it is hidden
+   until the page swaps in its closed state (app/(main)/seven/page.tsx). The
+   Reset has no end date, so it has nothing like this. */
+:global(html[data-seven-ended]) .live[data-offer='seven'] {
   display: none;
 }
 

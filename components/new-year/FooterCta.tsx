@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import PillLink from '@/components/euforyc/PillLink';
-import FooterSwap from './FooterSwap';
 import { RESET_CHOOSE_LABEL } from './labels';
 import { RESET_OPTIONS_ID, RESET_PATH, SEVEN_PATH } from './paths';
 
@@ -16,10 +15,10 @@ const SevenFooterCta = dynamic(() => import('./SevenFooterCta'));
 /**
  * The button at the top of the site's footer (components/Footer.tsx), which
  * is `children`: "Book a class". On every page but two it is left exactly as
- * it is. On the New Year pages it leads where the page does, while the offer
- * is live:
- *   /seven   the Seven's checkout, "Get offer now"
- *   /reset   "Choose your Reset", to the two options on the page
+ * it is. On the New Year pages it leads where the page does:
+ *   /seven   the Seven's checkout, "Get offer now", while it is on sale
+ *   /reset   "Choose your Reset", to the two options on the page, always
+ *            (the Reset has no end date)
  */
 export default function NewYearFooterCta({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -28,11 +27,9 @@ export default function NewYearFooterCta({ children }: { children: ReactNode }) 
 
   if (pathname === RESET_PATH) {
     return (
-      <FooterSwap offer="reset" usual={children}>
-        <PillLink href={`#${RESET_OPTIONS_ID}`} variant="cream" dot stretchMobile>
-          {RESET_CHOOSE_LABEL}
-        </PillLink>
-      </FooterSwap>
+      <PillLink href={`#${RESET_OPTIONS_ID}`} variant="cream" dot stretchMobile>
+        {RESET_CHOOSE_LABEL}
+      </PillLink>
     );
   }
 

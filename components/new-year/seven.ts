@@ -135,7 +135,7 @@ export const SEVEN_MATHS = `£${SEVEN_PER_CLASS} a class, instead of up to £${S
 export const SEVEN_CARD_LINES = [
   'Any group class',
   SEVEN_START_WORDS.short,
-  'For non-members, one per person',
+  'One per person',
 ];
 
 export const SEVEN_STEPS = [
@@ -156,7 +156,7 @@ export const SEVEN_STUDIO_ADDRESS = STUDIO.addressLine;
 /** Small print: the facts above and nothing else */
 export const SEVEN_SMALL_PRINT = [
   `${SEVEN_NAME}: ${SEVEN_CLASSES} group classes for £${SEVEN_PRICE}. One per person.`,
-  'For non-members only.',
+  'Open to everyone.',
   SEVEN_START_WORDS.smallPrint,
   `On sale until ${SEVEN_END_DATE}, 23:59 UK time.`,
   // CONFIRM: "Mommy + Me Mat Pilates" has no entry in lib/classes.ts, so its name could not be checked against the site.

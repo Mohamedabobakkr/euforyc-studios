@@ -1,8 +1,9 @@
 /**
  * The New Year pages (/seven and /reset): the rules that must never break.
  *
- * Both offers stop at the end of a day in London. The tests name every moment
- * in UTC and check it against the London clock, so a mistake in either shows.
+ * The Seven stops at the end of a day in London; the Reset has no end date.
+ * The tests name every moment in UTC and check it against the London clock,
+ * so a mistake shows.
  */
 import { describe, expect, it } from '@jest/globals';
 
@@ -15,16 +16,13 @@ import {
   RESET_DIFFERENCE,
   RESET_EARLY_BIRD,
   RESET_EARLY_BIRD_OFFER,
-  RESET_ENDS_AT,
   RESET_FAQS,
   RESET_HAS_PLACEHOLDERS,
-  RESET_LAST_SECOND,
   RESET_NUTRITION_BY,
   RESET_NUTRITION_LINE,
   RESET_OPTIONS,
   RESET_PATH,
   RESET_PLACES,
-  RESET_PLACES_PER_OPTION,
   RESET_PLUS_CHECKOUT_URL,
   RESET_SMALL_PRINT,
   RESET_START_RULE,
@@ -33,9 +31,9 @@ import {
   nutritionLine,
   placesLeftLabel,
   resetEarlyBird,
-  resetEnded,
   resetTracking,
 } from '@/components/new-year/reset';
+import * as reset from '@/components/new-year/reset';
 import {
   SEVEN_AFTER,
   SEVEN_CARD_LINES,
@@ -150,6 +148,14 @@ describe('The Euforyc Seven: on sale until Sunday 31 January 2027, 23:59:59 in L
     expect(words).not.toMatch(/purchase|the day you buy/i);
   });
 
+  it('is open to everyone, one per person', () => {
+    expect(SEVEN_CARD_LINES).toContain('One per person');
+    expect(SEVEN_SMALL_PRINT).toContain('Open to everyone.');
+    expect([...SEVEN_CARD_LINES, ...SEVEN_STEPS, ...SEVEN_SMALL_PRINT, SEVEN_AFTER].join(' ')).not.toMatch(
+      /non-member|new clients|members only/i
+    );
+  });
+
   it('gives no number of people per class', () => {
     const words = [...SEVEN_CLASS_TYPES.map((classType) => classType.line), ...SEVEN_SMALL_PRINT].join(' ');
     expect(words).not.toMatch(/\d+\s+(women|people|per class|in a class)/i);
@@ -167,29 +173,19 @@ describe('The Euforyc Seven: on sale until Sunday 31 January 2027, 23:59:59 in L
   });
 });
 
-describe('The Euforyc Reset: sign-up closes Sunday 3 January 2027, 23:59:59 in London', () => {
-  it('names its last second in London time', () => {
-    expect(inLondon(RESET_LAST_SECOND)).toBe('Sunday 3 January 2027 at 23:59:59');
-    expect(inLondon(RESET_ENDS_AT)).toBe('Monday 4 January 2027 at 00:00:00');
-  });
+describe('The Euforyc Reset: no end date, six weeks from each customer’s first class', () => {
+  const words = () =>
+    [
+      ...RESET_OPTIONS.flatMap((option) => [option.name, option.lead, option.tag ?? '', ...option.includes]),
+      ...RESET_DIFFERENCE,
+      ...RESET_STEPS,
+      ...RESET_FAQS.flatMap((faq) => [faq.question, faq.answer]),
+      ...RESET_SMALL_PRINT,
+    ].join(' ');
 
-  it('is open today and on its last day', () => {
-    expect(resetEnded(Date.UTC(2026, 11, 8, 12))).toBe(false);
-    expect(resetEnded(Date.UTC(2027, 0, 3, 9))).toBe(false);
-  });
-
-  it('is still open during its last second', () => {
-    expect(resetEnded(RESET_LAST_SECOND)).toBe(false);
-    expect(resetEnded(RESET_LAST_SECOND + 999)).toBe(false);
-  });
-
-  it('is closed from midnight', () => {
-    expect(resetEnded(RESET_ENDS_AT)).toBe(true);
-    expect(resetEnded(Date.UTC(2027, 0, 4, 9))).toBe(true);
-  });
-
-  it('closes while the Seven is still on sale', () => {
-    expect(sevenEnded(RESET_ENDS_AT)).toBe(false);
+  it('has no end date: no last second, no closing day, nothing that closes it', () => {
+    expect(Object.keys(reset).filter((name) => /close|ends_?at|last_?second|ended/i.test(name))).toEqual([]);
+    expect(words()).not.toMatch(/sign-up closes|closes on|until \w+day|last day/i);
   });
 
   it('has two options, The Reset first: £359 for 12 classes and £459 for 18', () => {
@@ -203,25 +199,37 @@ describe('The Euforyc Reset: sign-up closes Sunday 3 January 2027, 23:59:59 in L
     expect(RESET_OPTIONS[0].includes.join(' ')).not.toMatch(/massage/i);
   });
 
-  it('starts each customer’s six weeks from their own first class: no shared start date, no number of places', () => {
+  it('starts each customer’s six weeks from their own first class: no shared start date', () => {
     expect(RESET_START_RULE).toBe('Your six weeks start from your first class.');
     expect(RESET_STEPS[RESET_STEPS.length - 1]).toBe('Book your first class when you are ready. Your six weeks start from that class.');
     expect(RESET_SMALL_PRINT[0]).toBe('The Euforyc Reset lasts six weeks from your first class.');
     expect(RESET_FAQS.find((faq) => faq.question === 'When does it start?')?.answer).toBe(
-      'Whenever you like. Your six weeks start from your first class, so you can begin before Christmas or in January. Sign-up closes on Sunday 3 January 2027 at 23:59, UK time.'
+      'Whenever you like. Your six weeks start from your first class, so you can begin before Christmas or in January.'
     );
-    const words = [
-      ...RESET_OPTIONS.flatMap((option) => [option.name, option.lead, option.tag ?? '', ...option.includes]),
-      ...RESET_DIFFERENCE,
-      ...RESET_STEPS,
-      ...RESET_FAQS.flatMap((faq) => [faq.question, faq.answer]),
-      ...RESET_SMALL_PRINT,
-    ].join(' ');
-    expect(words).not.toMatch(/together|4 January|14 February|one start date|\d+ women|places/i);
+    expect(words()).not.toMatch(/together|4 January|14 February|one start date|\d+ women/i);
   });
 
-  it('keeps its old cap of 20 places, 10 for each option, unused for now', () => {
-    expect(RESET_PLACES).toBe(RESET_PLACES_PER_OPTION * RESET_OPTIONS.length);
+  it('says "20 places" in its words, once in the small print, and counts nothing', () => {
+    expect(RESET_PLACES).toBe(20);
+    expect(RESET_SMALL_PRINT).toContain('20 places.');
+    expect(words().match(/places/g)).toHaveLength(1);
+    expect(words()).not.toMatch(/per option/i);
+    expect(RESET_OPTIONS.map((option) => option.placesLeft)).toEqual([null, null]);
+  });
+
+  it('is open to everyone', () => {
+    expect(RESET_FAQS.find((faq) => faq.question === 'Who is it for?')?.answer).toBe(
+      'The Euforyc Reset is a six-week New Year programme for women, open to everyone.'
+    );
+    expect(words()).not.toMatch(/non-member|new clients|members only/i);
+  });
+
+  it('counts every group class, and no 1:1 session, towards its 12 or 18 classes', () => {
+    expect(RESET_OPTIONS.map((option) => option.includes[0])).toEqual(['12 group classes (2 per week)', '18 group classes (3 per week)']);
+    expect(RESET_FAQS.find((faq) => faq.question === 'Which classes count?')?.answer).toBe(
+      'Every group class counts towards your 12 or 18 classes. 1:1 sessions are not included.'
+    );
+    expect(words()).not.toMatch(/group Pilates classes/i);
   });
 
   it('says nothing about places left until a number is set', () => {
@@ -253,10 +261,18 @@ describe('The Euforyc Reset: sign-up closes Sunday 3 January 2027, 23:59:59 in L
     expect(phaseAt(earlyBird?.endsAt ?? 0, earlyBird?.endsAt ?? 0)).toBe('ended');
   });
 
-  it('can run an early bird up to the day sign-up closes, and no later', () => {
-    expect(resetEarlyBird({ bonus: 'a bonus', until: '2027-01-03' })?.endsAt).toBe(RESET_ENDS_AT);
+  it('can run an early bird to any winter day: the Reset itself has no end date to stop it', () => {
     expect(resetEarlyBird({ bonus: 'a bonus', until: '2027-01-02' })?.day).toBe('Saturday 2 January');
-    expect(() => resetEarlyBird({ bonus: 'a bonus', until: '2027-01-04' })).toThrow(/after sign-up closes/);
+    expect(inLondon(resetEarlyBird({ bonus: 'a bonus', until: '2027-02-21' })?.lastSecond ?? 0)).toBe('Sunday 21 February 2027 at 23:59:59');
+    // The clocks go forward on Sunday 28 March 2027 and back on Sunday 31 October 2027
+    expect(inLondon(resetEarlyBird({ bonus: 'a bonus', until: '2027-03-27' })?.lastSecond ?? 0)).toBe('Saturday 27 March 2027 at 23:59:59');
+    expect(inLondon(resetEarlyBird({ bonus: 'a bonus', until: '2027-10-31' })?.lastSecond ?? 0)).toBe('Sunday 31 October 2027 at 23:59:59');
+  });
+
+  it('refuses an early bird on a summer day, when London is on BST', () => {
+    for (const until of ['2027-03-28', '2027-06-15', '2027-10-30']) {
+      expect(() => resetEarlyBird({ bonus: 'a bonus', until })).toThrow(/winter day/);
+    }
   });
 
   it('stops the build on an early bird it cannot use', () => {
@@ -278,14 +294,7 @@ describe('The Euforyc Reset: sign-up closes Sunday 3 January 2027, 23:59:59 in L
   });
 
   it('never speaks of weight, body shape, detox or before and after', () => {
-    const words = [
-      ...RESET_OPTIONS.flatMap((option) => [option.name, option.lead, option.tag ?? '', ...option.includes]),
-      ...RESET_DIFFERENCE,
-      ...RESET_STEPS,
-      ...RESET_FAQS.flatMap((faq) => [faq.question, faq.answer]),
-      ...RESET_SMALL_PRINT,
-    ].join(' ');
-    expect(words).not.toMatch(/weight|slim|tone[ds]?\b|shape|transform|detox|before and after|before-and-after|\bfat\b|\bburn/i);
+    expect(words()).not.toMatch(/weight|slim|tone[ds]?\b|shape|transform|detox|before and after|before-and-after|\bfat\b|\bburn/i);
   });
 
   it('sends each option’s value to the checkout click tracking', () => {
@@ -316,10 +325,10 @@ describe('How long is left: plain words, then a countdown for the last 48 hours'
   });
 
   it('counts whole days to the end of the last day in London', () => {
-    // Saturday 2 January, 23:59:59: the whole of Sunday is left
-    expect(daysLeft(RESET_ENDS_AT, Date.UTC(2027, 0, 2, 23, 59, 59))).toBe(1);
-    expect(daysLeft(RESET_ENDS_AT, Date.UTC(2026, 11, 8, 10))).toBe(26);
-    expect(daysLeft(RESET_ENDS_AT, RESET_ENDS_AT + HOUR_MS)).toBe(0);
+    // Saturday 30 January, 23:59:59: the whole of Sunday is left
+    expect(daysLeft(SEVEN_ENDS_AT, Date.UTC(2027, 0, 30, 23, 59, 59))).toBe(1);
+    expect(daysLeft(SEVEN_ENDS_AT, Date.UTC(2026, 11, 8, 10))).toBe(54);
+    expect(daysLeft(SEVEN_ENDS_AT, SEVEN_ENDS_AT + HOUR_MS)).toBe(0);
   });
 
   it('is "open" until 48 hours are left, then "final", then "ended"', () => {
@@ -331,7 +340,6 @@ describe('How long is left: plain words, then a countdown for the last 48 hours'
 
   it('starts the countdown at midnight in London, two days before the end', () => {
     expect(inLondon(SEVEN_ENDS_AT - FINAL_MS)).toBe('Saturday 30 January 2027 at 00:00:00');
-    expect(inLondon(RESET_ENDS_AT - FINAL_MS)).toBe('Saturday 2 January 2027 at 00:00:00');
   });
 
   it('never says fewer than 2 days in words: the countdown has taken over by then', () => {
@@ -380,18 +388,17 @@ describe('The preview clock shift: for testing the closed states, never in produ
     expect(previewClockShiftMs({ NODE_ENV: 'development', NEW_YEAR_TEST_SHIFT_MINUTES: 'Infinity' })).toBe(0);
   });
 
-  it('closes the Reset, and leaves the Seven open, when moved 28 days on from 8 December', () => {
-    const shift = previewClockShiftMs({ NODE_ENV: 'development', NEW_YEAR_TEST_SHIFT_MINUTES: String(28 * 24 * 60) });
-    const now = Date.UTC(2026, 11, 8, 10) + shift;
-    expect(resetEnded(now)).toBe(true);
-    expect(sevenEnded(now)).toBe(false);
+  it('closes the Seven when moved 60 days on from 8 December', () => {
+    const shift = previewClockShiftMs({ NODE_ENV: 'development', NEW_YEAR_TEST_SHIFT_MINUTES: String(60 * 24 * 60) });
+    expect(sevenEnded(Date.UTC(2026, 11, 8, 10))).toBe(false);
+    expect(sevenEnded(Date.UTC(2026, 11, 8, 10) + shift)).toBe(true);
   });
 
   it('reaches the browser as part of the before-paint check', () => {
     expect(hideIfEnded('data-seven-ended', SEVEN_ENDS_AT, 0)).toBe(
       `if(Date.now()+0>=${SEVEN_ENDS_AT})document.documentElement.setAttribute('data-seven-ended','')`
     );
-    expect(hideIfEnded('data-reset-ended', RESET_ENDS_AT, 5_400_000)).toContain(`Date.now()+5400000>=${RESET_ENDS_AT}`);
+    expect(hideIfEnded('data-seven-ended', SEVEN_ENDS_AT, 5_400_000)).toContain(`Date.now()+5400000>=${SEVEN_ENDS_AT}`);
   });
 });
 
@@ -420,9 +427,9 @@ describe('Until the Momence links are in', () => {
     }
   });
 
-  it('keeps an unfinished or closed page out of the sitemap', () => {
+  it('keeps an unfinished page, or the Seven once closed, out of the sitemap', () => {
     const urls = sitemap().map((entry) => entry.url);
     expect(urls.includes(`${SITE_URL}${SEVEN_PATH}`)).toBe(!SEVEN_HAS_PLACEHOLDERS && !sevenEnded());
-    expect(urls.includes(`${SITE_URL}${RESET_PATH}`)).toBe(!RESET_HAS_PLACEHOLDERS && !resetEnded());
+    expect(urls.includes(`${SITE_URL}${RESET_PATH}`)).toBe(!RESET_HAS_PLACEHOLDERS);
   });
 });
