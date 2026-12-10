@@ -162,6 +162,9 @@ export const RESET_OPTIONS: ResetOption[] = [
     lead: '12 classes · 2 a week',
     tag: null,
     includes: [
+      // CONFIRM with Malak: this card and The Reset Plus's say "group Pilates classes", but the
+      // FAQ ("Which classes count?") says every group class counts, which takes in Barre and
+      // Belly Dance. Left as they are: one of the two needs changing to match the other.
       '12 group Pilates classes (2 per week)',
       '1 private Pilates assessment',
       'Personalised movement plan',
@@ -183,6 +186,7 @@ export const RESET_OPTIONS: ResetOption[] = [
     lead: '18 classes · 3 a week',
     tag: 'More classes + 60-minute massage',
     includes: [
+      // CONFIRM with Malak: "group Pilates classes" here, "every group class" in the FAQ (see The Reset)
       '18 group Pilates classes (3 per week)',
       '1 private Pilates session (initial assessment)',
       'Personalised movement plan',
@@ -241,6 +245,7 @@ export const RESET_FAQS: ResetFaq[] = [
   },
   {
     question: 'Which classes count?',
+    // CONFIRM with Malak: the two cards say "group Pilates classes", this says every group class
     answer: 'Every group class counts towards your 12 or 18 classes.',
   },
   {
