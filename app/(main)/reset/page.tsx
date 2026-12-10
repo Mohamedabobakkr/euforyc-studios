@@ -13,7 +13,7 @@ import type { Metadata, Viewport } from 'next';
 
 import ResetPage from '@/components/new-year/ResetPage';
 import { daysLeft, phaseAt } from '@/components/new-year/clock';
-import { hideIfEnded, withoutImages } from '@/components/new-year/page-helpers';
+import { hideIfEnded, insideReviews, withoutImages } from '@/components/new-year/page-helpers';
 import { newYearNow, previewClockShiftMs } from '@/components/new-year/preview-clock';
 import {
   RESET_CLOSE_DATE,
@@ -28,10 +28,12 @@ import {
   resetEnded,
 } from '@/components/new-year/reset';
 import { pageMetadata } from '@/lib/site';
+import { getReviews } from '@/lib/studio-data';
 
 // Rebuilt every five minutes, so the page's HTML switches to its closed state
 // on its own soon after sign-up closes, with no redeploy. In the browser the
-// switch is immediate (ResetPage checks the clock itself).
+// switch is immediate (ResetPage checks the clock itself). The Momence reviews
+// it shows are cached for six hours at the source (lib/studio-data.ts).
 export const revalidate = 300;
 
 const TITLE = `${RESET_NAME}: a six-week New Year programme`;
@@ -56,12 +58,14 @@ export const viewport: Viewport = {
   themeColor: '#1a260e',
 };
 
-export default function ResetRoute() {
+export default async function ResetRoute() {
   // The preview clock shift: 0 in production (components/new-year/preview-clock.ts)
   const clockShiftMs = previewClockShiftMs();
   const now = newYearNow();
   // With no early bird set, a time long past: its clock says "ended"
   const earlyBirdEndsAt = RESET_EARLY_BIRD_OFFER?.endsAt ?? 0;
+  // "Inside Euforyc": the homepage's Momence reviews
+  const { reviews } = await getReviews();
 
   return (
     <>
@@ -74,6 +78,7 @@ export default function ResetRoute() {
         server={{ phase: phaseAt(RESET_ENDS_AT, now), days: daysLeft(RESET_ENDS_AT, now) }}
         earlyBirdServer={{ phase: phaseAt(earlyBirdEndsAt, now), days: daysLeft(earlyBirdEndsAt, now) }}
         clockShiftMs={clockShiftMs}
+        inside={insideReviews(reviews)}
       />
     </>
   );

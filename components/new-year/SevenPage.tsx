@@ -4,6 +4,7 @@ import { useRef } from 'react';
 
 import { CHECKOUT_LABEL } from './labels';
 import AuraGradient from './AuraGradient';
+import InsideEuforyc, { type InsideReviews } from './InsideEuforyc';
 import type { Phase } from './clock';
 import styles from './new-year.module.css';
 import { BarCheckout, Checkout, Closed, StickyBar, useStickyBar } from './parts';
@@ -35,14 +36,17 @@ import { useOfferClock } from './useOfferClock';
  *
  * `server` is what the page's HTML was built with; the visitor's own clock
  * takes over as soon as the page is running. `clockShiftMs` is the preview
- * clock shift (preview-clock.ts): 0 in production.
+ * clock shift (preview-clock.ts): 0 in production. `inside` is the studio's
+ * Momence reviews for "Inside Euforyc", read by the route file.
  */
 export default function SevenPage({
   server,
   clockShiftMs,
+  inside,
 }: {
   server: { phase: Phase; days: number };
   clockShiftMs: number;
+  inside: InsideReviews;
 }) {
   // Only whether the offer is still on: /seven shows no time left. Its end
   // date is in the hero's note and the small print.
@@ -134,7 +138,10 @@ export default function SevenPage({
           </ol>
         </section>
 
-        {/* 4. How it works */}
+        {/* 4. The studio itself, and what clients say about it */}
+        <InsideEuforyc id="seven-inside" inside={inside} />
+
+        {/* 5. How it works */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>How it works</h2>
           <ol className={styles.steps}>
@@ -144,7 +151,7 @@ export default function SevenPage({
           </ol>
         </section>
 
-        {/* 5. After the pack */}
+        {/* 6. After the pack */}
         <section className={styles.section}>
           <h2 className={styles.heading}>
             And <em>after?</em>
@@ -152,7 +159,7 @@ export default function SevenPage({
           <p className={styles.text}>{SEVEN_AFTER}</p>
         </section>
 
-        {/* 6. The studio */}
+        {/* 7. The studio */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>The studio</h2>
           <ul className={styles.statement}>
@@ -163,7 +170,7 @@ export default function SevenPage({
           <p className={styles.address}>{SEVEN_STUDIO_ADDRESS}</p>
         </section>
 
-        {/* 7. Small print */}
+        {/* 8. Small print */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>Small print</h2>
           <ul className={styles.terms}>

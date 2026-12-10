@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
 
 import SevenPage from '@/components/new-year/SevenPage';
 import { daysLeft, phaseAt } from '@/components/new-year/clock';
-import { hideIfEnded, withoutImages } from '@/components/new-year/page-helpers';
+import { hideIfEnded, insideReviews, withoutImages } from '@/components/new-year/page-helpers';
 import { newYearNow, previewClockShiftMs } from '@/components/new-year/preview-clock';
 import {
   SEVEN_CLASSES,
@@ -28,10 +28,12 @@ import {
   sevenEnded,
 } from '@/components/new-year/seven';
 import { pageMetadata } from '@/lib/site';
+import { getReviews } from '@/lib/studio-data';
 
 // Rebuilt every five minutes, so the page's HTML switches to its closed state
 // on its own soon after the end time, with no redeploy. In the browser the
-// switch is immediate (SevenPage checks the clock itself).
+// switch is immediate (SevenPage checks the clock itself). The Momence reviews
+// it shows are cached for six hours at the source (lib/studio-data.ts).
 export const revalidate = 300;
 
 export function generateMetadata(): Metadata {
@@ -49,10 +51,12 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function SevenRoute() {
+export default async function SevenRoute() {
   // The preview clock shift: 0 in production (components/new-year/preview-clock.ts)
   const clockShiftMs = previewClockShiftMs();
   const now = newYearNow();
+  // "Inside Euforyc": the homepage's Momence reviews
+  const { reviews } = await getReviews();
 
   return (
     <>
@@ -72,6 +76,7 @@ export default function SevenRoute() {
       <SevenPage
         server={{ phase: phaseAt(SEVEN_ENDS_AT, now), days: daysLeft(SEVEN_ENDS_AT, now) }}
         clockShiftMs={clockShiftMs}
+        inside={insideReviews(reviews)}
       />
     </>
   );

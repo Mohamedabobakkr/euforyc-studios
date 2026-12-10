@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import PillLink from '@/components/euforyc/PillLink';
 import { CHECKOUT_LABEL } from './labels';
 import AuraGradient from './AuraGradient';
+import InsideEuforyc, { type InsideReviews } from './InsideEuforyc';
 import type { Phase } from './clock';
 import './new-year-ground.css';
 import styles from './new-year.module.css';
@@ -42,16 +43,19 @@ const OPTIONS_ID = 'options';
  * `server` is what the page's HTML was built with, for sign-up closing, and
  * `earlyBirdServer` the same for the early bird (reset.ts); the visitor's own
  * clock takes over as soon as the page is running. `clockShiftMs` is the
- * preview clock shift (preview-clock.ts): 0 in production.
+ * preview clock shift (preview-clock.ts): 0 in production. `inside` is the
+ * studio's Momence reviews for "Inside Euforyc", read by the route file.
  */
 export default function ResetPage({
   server,
   earlyBirdServer,
   clockShiftMs,
+  inside,
 }: {
   server: { phase: Phase; days: number };
   earlyBirdServer: { phase: Phase; days: number };
   clockShiftMs: number;
+  inside: InsideReviews;
 }) {
   const { phase, days } = useOfferClock(RESET_ENDS_AT, clockShiftMs, server);
   const live = phase !== 'ended';
@@ -169,7 +173,10 @@ export default function ResetPage({
           ))}
         </section>
 
-        {/* 5. The deadline: the early bird's while it lasts, then sign-up closing */}
+        {/* 5. The studio itself, and what clients say about it */}
+        <InsideEuforyc id="reset-inside" inside={inside} />
+
+        {/* 6. The deadline: the early bird's while it lasts, then sign-up closing */}
         {earlyBird ? (
           <Deadline
             key="early-bird"
@@ -201,7 +208,7 @@ export default function ResetPage({
           </Deadline>
         )}
 
-        {/* 6. How it works */}
+        {/* 7. How it works */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>How it works</h2>
           <ol className={styles.steps}>
@@ -211,7 +218,7 @@ export default function ResetPage({
           </ol>
         </section>
 
-        {/* 7. Questions */}
+        {/* 8. Questions */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>Questions</h2>
           <dl className={styles.faq}>
@@ -224,7 +231,7 @@ export default function ResetPage({
           </dl>
         </section>
 
-        {/* 8. Small print */}
+        {/* 9. Small print */}
         <section className={styles.section}>
           <h2 className={`eu-cap ${styles.label}`}>Small print</h2>
           <ul className={styles.terms}>
