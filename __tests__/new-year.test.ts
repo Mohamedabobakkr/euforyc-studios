@@ -34,9 +34,11 @@ import {
   SEVEN_CARD_LINES,
   SEVEN_CHECKOUT_URL,
   SEVEN_CLASS_TYPES,
+  SEVEN_DROP_IN,
   SEVEN_ENDS_AT,
   SEVEN_HAS_PLACEHOLDERS,
   SEVEN_LAST_SECOND,
+  SEVEN_MATHS,
   SEVEN_PATH,
   SEVEN_PER_CLASS,
   SEVEN_PRICE,
@@ -48,6 +50,7 @@ import {
   sevenStartWords,
   sevenTracking,
 } from '@/components/new-year/seven';
+import { CLASS_TYPES } from '@/lib/classes';
 import { resolveMomenceId } from '@/lib/momence-pricing';
 import { SITE_URL } from '@/lib/site';
 
@@ -91,6 +94,13 @@ describe('The Euforyc Seven: on sale until Sunday 31 January 2027, 23:59:59 in L
 
   it('is £10 a class', () => {
     expect(SEVEN_PER_CLASS).toBe(10);
+  });
+
+  it('compares £10 with the dearest of its seven classes, and says "up to"', () => {
+    const prices = SEVEN_CLASS_TYPES.map((classType) => CLASS_TYPES.find((entry) => entry.name === classType.name)?.price);
+    expect(prices).not.toContain(undefined);
+    expect(SEVEN_DROP_IN).toBe(Math.max(...(prices as number[])));
+    expect(SEVEN_MATHS).toBe('£10 a class, instead of up to £28');
   });
 
   it('lists seven class types, numbered 01 to 07, each with a line from the site', () => {

@@ -38,10 +38,9 @@ export const SEVEN_PRICE = 70;
 /** £10 */
 export const SEVEN_PER_CLASS = SEVEN_PRICE / SEVEN_CLASSES;
 /**
- * £28: a single drop-in class, from the site's price list.
- * CONFIRM: on the site's price list Sculpt Mat Pilates and Belly Dance are £20
- * a class, not £28 (PRICING.dropIn.move). "Instead of £28" is true of the
- * other five class types.
+ * £28: a single drop-in class, from the site's price list. Sculpt Mat Pilates
+ * and Belly Dance are £20 (PRICING.dropIn.move), so the page says "instead of
+ * up to £28" (SEVEN_MATHS).
  */
 export const SEVEN_DROP_IN = PRICING.dropIn.standard;
 
@@ -127,6 +126,9 @@ export const SEVEN_CLASS_TYPES: SevenClass[] = SEVEN_CLASS_SLUGS.map((slug, inde
 // ---------------------------------------------------------------------------
 // The words on the page
 // ---------------------------------------------------------------------------
+
+/** The pack card's price line: "£10 a class, instead of up to £28" */
+export const SEVEN_MATHS = `£${SEVEN_PER_CLASS} a class, instead of up to £${SEVEN_DROP_IN}`;
 
 /** The pack card's three lines */
 export const SEVEN_CARD_LINES = [

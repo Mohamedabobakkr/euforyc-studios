@@ -13,12 +13,11 @@ import {
   SEVEN_CHECKOUT_URL,
   SEVEN_CLASS_TYPES,
   SEVEN_CLASSES,
-  SEVEN_DROP_IN,
   SEVEN_END_DAY,
   SEVEN_ENDS_AT,
+  SEVEN_MATHS,
   SEVEN_NAME,
   SEVEN_PATH,
-  SEVEN_PER_CLASS,
   SEVEN_PRICE,
   SEVEN_SMALL_PRINT,
   SEVEN_START_WORDS,
@@ -108,9 +107,7 @@ export default function SevenPage({
               <span className="eu-cap">{SEVEN_CLASSES} classes</span>
             </p>
           </div>
-          <p className={styles.packMaths}>
-            £{SEVEN_PER_CLASS} a class, instead of £{SEVEN_DROP_IN}
-          </p>
+          <p className={styles.packMaths}>{SEVEN_MATHS}</p>
           <ul className={styles.packLines}>
             {SEVEN_CARD_LINES.map((line) => (
               <li key={line}>{line}</li>
