@@ -10,17 +10,16 @@ import InsideEuforyc, { type InsideReviews } from './InsideEuforyc';
 import type { Phase } from './clock';
 import './new-year-ground.css';
 import styles from './new-year.module.css';
-import { BarCheckout, Checkout, Closed, Deadline, StickyBar, useStickyBar } from './parts';
+import { BarCheckout, Checkout, Deadline, StickyBar, useStickyBar } from './parts';
 import {
-  RESET_CLOSE_DAY,
   RESET_DIFFERENCE,
   RESET_EARLY_BIRD_OFFER,
-  RESET_ENDS_AT,
   RESET_FAQS,
   RESET_NAME,
   RESET_NUTRITION_LINE,
   RESET_OPTIONS,
   RESET_PATH,
+  RESET_PLACES,
   RESET_SMALL_PRINT,
   RESET_STEPS,
   canBook,
@@ -33,48 +32,36 @@ import { useOfferClock } from './useOfferClock';
  * /reset: The Euforyc Reset. One goal: one of its two Momence checkouts. The
  * hero's button scrolls to the two options; every other button on the page is
  * a checkout, and nothing above the small print leads anywhere else. The
- * facts are in reset.ts.
+ * facts are in reset.ts. The Reset has no end date, so the page has no
+ * countdown and no closed state of its own.
  *
- * `server` is what the page's HTML was built with, for sign-up closing, and
- * `earlyBirdServer` the same for the early bird (reset.ts); the visitor's own
- * clock takes over as soon as the page is running. `clockShiftMs` is the
+ * `earlyBirdServer` is what the page's HTML was built with, for the early
+ * bird (reset.ts); the visitor's own clock takes over as soon as the page is
+ * running. `clockShiftMs` is the
  * preview clock shift (preview-clock.ts): 0 in production. `inside` is the
  * studio's Momence reviews for "Inside Euforyc", read by the route file.
  */
 export default function ResetPage({
-  server,
   earlyBirdServer,
   clockShiftMs,
   inside,
 }: {
-  server: { phase: Phase; days: number };
   earlyBirdServer: { phase: Phase; days: number };
   clockShiftMs: number;
   inside: InsideReviews;
 }) {
-  const { phase, days } = useOfferClock(RESET_ENDS_AT, clockShiftMs, server);
-  const live = phase !== 'ended';
-
   // The early bird, while it lasts: null when none is set or once it is over.
   // With none set, its clock reads a time long past and says "ended".
   const earlyBirdClock = useOfferClock(RESET_EARLY_BIRD_OFFER?.endsAt ?? 0, clockShiftMs, earlyBirdServer);
   const earlyBird = earlyBirdClock.phase !== 'ended' ? RESET_EARLY_BIRD_OFFER : null;
 
   const heroButton = useRef<HTMLDivElement>(null);
-  const barShown = useStickyBar(heroButton, live);
-
-  if (!live) {
-    return (
-      <Closed tone="night" eyebrow={RESET_NAME}>
-        Sign-up for the Reset has <em>closed.</em>
-      </Closed>
-    );
-  }
+  const barShown = useStickyBar(heroButton, true);
 
   const bookable = RESET_OPTIONS.filter(canBook);
 
   return (
-    <div className={`${styles.root} ${styles.live} eu-on-dark`} data-tone="night" data-offer="reset" data-ny-night="">
+    <div className={`${styles.root} eu-on-dark`} data-tone="night" data-offer="reset" data-ny-night="">
       {/* 1. The hero: the first screen of a phone, over the aura */}
       <section className={styles.hero}>
         <div className={styles.heroTop}>
@@ -92,7 +79,7 @@ export default function ResetPage({
           <h1 className={`${styles.heroTitle} ${styles.heroTitleTall}`}>
             Not a resolution. <br />A <em>reset.</em>
           </h1>
-          <p className={styles.heroLine}>Six weeks. Your start date.</p>
+          <p className={styles.heroLine}>Six weeks. {RESET_PLACES} places. Your start date.</p>
           <p className={styles.heroStart}>Starts from your first class</p>
           <div className={styles.heroCta} ref={heroButton}>
             <PillLink href={`#${RESET_OPTIONS_ID}`} variant="cream" dot className="eu-btn--block">
@@ -153,10 +140,10 @@ export default function ResetPage({
         {/* 4. The studio itself, and what clients say about it */}
         <InsideEuforyc id="reset-inside" inside={inside} />
 
-        {/* 5. The deadline: the early bird's while it lasts, then sign-up closing */}
-        {earlyBird ? (
+        {/* 5. The early bird's countdown, while one is set and running. Without one,
+            nothing: the Reset itself has no end date. */}
+        {earlyBird && (
           <Deadline
-            key="early-bird"
             label="Early bird"
             phase={earlyBirdClock.phase}
             days={earlyBirdClock.days}
@@ -166,16 +153,6 @@ export default function ResetPage({
           >
             <p className={styles.deadlineNote}>{earlyBird.line}.</p>
           </Deadline>
-        ) : (
-          <Deadline
-            key="sign-up"
-            label={`Sign-up closes ${RESET_CLOSE_DAY}`}
-            phase={phase}
-            days={days}
-            endsAt={RESET_ENDS_AT}
-            shiftMs={clockShiftMs}
-            until="until sign-up for the Reset closes"
-          />
         )}
 
         {/* 6. How it works */}

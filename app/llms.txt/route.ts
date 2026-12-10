@@ -12,14 +12,7 @@ import {
   BF_UNLIMITED_GIFT_EVERY,
   blackFridayEnded,
 } from '@/components/black-friday/offer';
-import {
-  RESET_CLOSE_DATE,
-  RESET_HAS_PLACEHOLDERS,
-  RESET_NAME,
-  RESET_OPTIONS,
-  RESET_PATH,
-  resetEnded,
-} from '@/components/new-year/reset';
+import { RESET_HAS_PLACEHOLDERS, RESET_NAME, RESET_OPTIONS, RESET_PATH } from '@/components/new-year/reset';
 import {
   SEVEN_CLASSES,
   SEVEN_END_DATE,
@@ -62,14 +55,15 @@ export function GET() {
 - The ${PRICING.introOffer.name} intro offer is not part of Black Friday
 `;
 
-  // The New Year pages: each listed once its checkout links are in, and until a deploy after it closes
+  // The New Year pages, each once its checkout links are in: the Seven until a deploy after it
+  // closes, the Reset (which has no end date) for as long as it is up
   const newYearLines = [
     SEVEN_HAS_PLACEHOLDERS || sevenEnded()
       ? ''
-      : `- [${SEVEN_NAME}](${SITE_URL}${SEVEN_PATH}): ${SEVEN_CLASSES} group classes for £${SEVEN_PRICE}, for non-members, one per person. Valid ${SEVEN_START_WORDS.short}. On sale until ${SEVEN_END_DATE}, UK time`,
-    RESET_HAS_PLACEHOLDERS || resetEnded()
+      : `- [${SEVEN_NAME}](${SITE_URL}${SEVEN_PATH}): ${SEVEN_CLASSES} group classes for £${SEVEN_PRICE}, one per person. Valid ${SEVEN_START_WORDS.short}. On sale until ${SEVEN_END_DATE}, UK time`,
+    RESET_HAS_PLACEHOLDERS
       ? ''
-      : `- [${RESET_NAME}](${SITE_URL}${RESET_PATH}): a six-week New Year programme for women, for new clients and non-members, starting from the customer's first class. ${RESET_OPTIONS.map((option) => `${option.name} £${option.price}`).join(', ')}. Sign-up closes ${RESET_CLOSE_DATE}, UK time`,
+      : `- [${RESET_NAME}](${SITE_URL}${RESET_PATH}): a six-week New Year programme for women, starting from the customer's first class. ${RESET_OPTIONS.map((option) => `${option.name} £${option.price}`).join(', ')}`,
   ].filter(Boolean);
   const newYear = newYearLines.length === 0 ? '' : `\n## New Year\n\n${newYearLines.join('\n')}\n`;
 
