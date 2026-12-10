@@ -4,27 +4,27 @@ import { useRef } from 'react';
 
 import { CHECKOUT_LABEL } from './labels';
 import AuraGradient from './AuraGradient';
+import InsideEuforyc, { type InsideReviews } from './InsideEuforyc';
 import type { Phase } from './clock';
 import styles from './new-year.module.css';
-import { BarCheckout, Checkout, Closed, Deadline, StickyBar, useStickyBar } from './parts';
+import { BarCheckout, Checkout, Closed, StickyBar, useStickyBar } from './parts';
 import {
   SEVEN_AFTER,
   SEVEN_CARD_LINES,
   SEVEN_CHECKOUT_URL,
   SEVEN_CLASS_TYPES,
   SEVEN_CLASSES,
-  SEVEN_DROP_IN,
   SEVEN_END_DAY,
   SEVEN_ENDS_AT,
+  SEVEN_MATHS,
   SEVEN_NAME,
   SEVEN_PATH,
-  SEVEN_PER_CLASS,
   SEVEN_PRICE,
   SEVEN_SMALL_PRINT,
+  SEVEN_START_WORDS,
   SEVEN_STEPS,
   SEVEN_STUDIO_ADDRESS,
   SEVEN_STUDIO_LINES,
-  SEVEN_VALID_DAYS,
   sevenTracking,
 } from './seven';
 import { useOfferClock } from './useOfferClock';
@@ -36,16 +36,21 @@ import { useOfferClock } from './useOfferClock';
  *
  * `server` is what the page's HTML was built with; the visitor's own clock
  * takes over as soon as the page is running. `clockShiftMs` is the preview
- * clock shift (preview-clock.ts): 0 in production.
+ * clock shift (preview-clock.ts): 0 in production. `inside` is the studio's
+ * Momence reviews for "Inside Euforyc", read by the route file.
  */
 export default function SevenPage({
   server,
   clockShiftMs,
+  inside,
 }: {
   server: { phase: Phase; days: number };
   clockShiftMs: number;
+  inside: InsideReviews;
 }) {
-  const { phase, days } = useOfferClock(SEVEN_ENDS_AT, clockShiftMs, server);
+  // Only whether the offer is still on: /seven shows no time left. Its end
+  // date is in the hero's note and the small print.
+  const { phase } = useOfferClock(SEVEN_ENDS_AT, clockShiftMs, server);
   const live = phase !== 'ended';
 
   const heroButton = useRef<HTMLDivElement>(null);
@@ -88,7 +93,7 @@ export default function SevenPage({
             <Checkout url={SEVEN_CHECKOUT_URL} tracking={tracking} variant="ink" />
           </div>
           <p className={`eu-cap ${styles.heroNote}`}>
-            <span>{SEVEN_VALID_DAYS} days from purchase</span> <i aria-hidden="true">·</i>{' '}
+            <span>{SEVEN_START_WORDS.short}</span> <i aria-hidden="true">·</i>{' '}
             <span>Available until {SEVEN_END_DAY}</span>
           </p>
         </div>
@@ -106,9 +111,7 @@ export default function SevenPage({
               <span className="eu-cap">{SEVEN_CLASSES} classes</span>
             </p>
           </div>
-          <p className={styles.packMaths}>
-            £{SEVEN_PER_CLASS} a class, instead of £{SEVEN_DROP_IN}
-          </p>
+          <p className={styles.packMaths}>{SEVEN_MATHS}</p>
           <ul className={styles.packLines}>
             {SEVEN_CARD_LINES.map((line) => (
               <li key={line}>{line}</li>
@@ -135,15 +138,8 @@ export default function SevenPage({
           </ol>
         </section>
 
-        {/* 4. The deadline */}
-        <Deadline
-          label={`Available until ${SEVEN_END_DAY}`}
-          phase={phase}
-          days={days}
-          endsAt={SEVEN_ENDS_AT}
-          shiftMs={clockShiftMs}
-          until="until the Seven closes"
-        />
+        {/* 4. The studio itself, and what clients say about it */}
+        <InsideEuforyc id="seven-inside" inside={inside} />
 
         {/* 5. How it works */}
         <section className={styles.section}>

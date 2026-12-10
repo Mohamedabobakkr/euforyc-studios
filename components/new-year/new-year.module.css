@@ -433,6 +433,110 @@
   color: var(--ny-quiet);
 }
 
+/* ---------- Inside Euforyc: the studio, and what clients say (both pages) ---------- */
+
+.inside {
+  margin-top: var(--sp-7);
+}
+
+/* Four photos: one wide, two side by side, one wide */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each photo keeps its shape before it arrives, so nothing moves when it does */
+.photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  background: var(--ny-line);
+}
+
+.photoWide {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+/* The score, then a few reviews word for word */
+.voices {
+  margin-top: var(--sp-6);
+}
+
+.score {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.score b {
+  font-family: var(--eu-display);
+  font-weight: 400;
+  font-size: 64px;
+  font-variant-numeric: lining-nums;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
+.score > span {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ny-quiet);
+}
+
+.score :global(.eu-stars) {
+  color: var(--ny-text);
+}
+
+/* A hairline above each review; none under the last, where the next section
+   starts with its own */
+.reviews {
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviews li {
+  padding: var(--sp-4) 0 0;
+  margin-top: var(--sp-4);
+  border-top: 1px solid var(--ny-line);
+}
+
+.reviews li:first-child {
+  margin-top: 0;
+}
+
+.reviews figure {
+  margin: 0;
+}
+
+.reviews blockquote {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.reviews figcaption {
+  margin-top: var(--sp-2);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ny-quiet);
+}
+
+.reviews figcaption i {
+  font-style: normal;
+}
+
 /* ---------- The deadline: a moment of its own ---------- */
 
 .deadline {
@@ -578,46 +682,6 @@
   color: var(--ny-dim);
 }
 
-/* ---------- /reset: three numbers ---------- */
-
-.numbers {
-  display: grid;
-  /* The date is the widest of the three */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
-  margin: var(--sp-5) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--ny-line);
-  border-bottom: 1px solid var(--ny-line);
-}
-
-.numbers li {
-  display: grid;
-  gap: 10px;
-  padding: 20px 0 18px;
-}
-
-.numbers li + li {
-  padding-left: var(--sp-3);
-  border-left: 1px solid var(--ny-line);
-}
-
-.numbers b {
-  font-family: var(--eu-display);
-  font-weight: 400;
-  font-size: clamp(30px, 9vw, 44px);
-  font-variant-numeric: lining-nums;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.numbers :global(.eu-cap) {
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--ny-quiet);
-}
-
 /* ---------- /reset: the two options ---------- */
 
 .options {
@@ -724,6 +788,41 @@
 }
 
 .optionPlaces {
+  margin: 0 0 var(--sp-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Who runs the nutrition consultations (reset.ts), closing the card's list */
+.optionNote {
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--opt-line);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--opt-quiet);
+}
+
+/* ---------- /reset: the early bird, while it lasts (reset.ts) ---------- */
+
+/* A slim banner above the two cards, across both of them on a wide screen.
+   Green with a hairline of cream, as the Reset Plus card is. */
+.earlyBird {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 13px 18px;
+  border: 1px solid var(--eu-line-light);
+  border-radius: 14px;
+  background: var(--eu-green);
+  color: var(--eu-cream);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* The same line on each card, above its button */
+.optionEarly {
   margin: 0 0 var(--sp-2);
   font-size: 14px;
   font-weight: 500;

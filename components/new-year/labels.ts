@@ -4,3 +4,6 @@
  * the button and the sentence that says "tap it" can never disagree.
  */
 export const CHECKOUT_LABEL = 'Get offer now';
+
+/** /reset's way to its two options: the hero's button, and the footer's on that page */
+export const RESET_CHOOSE_LABEL = 'Choose your Reset';

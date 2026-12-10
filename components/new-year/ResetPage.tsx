@@ -3,8 +3,10 @@
 import { useRef } from 'react';
 
 import PillLink from '@/components/euforyc/PillLink';
-import { CHECKOUT_LABEL } from './labels';
+import { CHECKOUT_LABEL, RESET_CHOOSE_LABEL } from './labels';
+import { RESET_OPTIONS_ID } from './paths';
 import AuraGradient from './AuraGradient';
+import InsideEuforyc, { type InsideReviews } from './InsideEuforyc';
 import type { Phase } from './clock';
 import './new-year-ground.css';
 import styles from './new-year.module.css';
@@ -12,24 +14,20 @@ import { BarCheckout, Checkout, Closed, Deadline, StickyBar, useStickyBar } from
 import {
   RESET_CLOSE_DAY,
   RESET_DIFFERENCE,
+  RESET_EARLY_BIRD_OFFER,
   RESET_ENDS_AT,
   RESET_FAQS,
   RESET_NAME,
+  RESET_NUTRITION_LINE,
   RESET_OPTIONS,
   RESET_PATH,
-  RESET_PLACES,
-  RESET_PLACES_PER_OPTION,
   RESET_SMALL_PRINT,
-  RESET_START_DAY,
   RESET_STEPS,
-  RESET_WEEKS,
   canBook,
   placesLeftLabel,
   resetTracking,
 } from './reset';
 import { useOfferClock } from './useOfferClock';
-
-const OPTIONS_ID = 'options';
 
 /**
  * /reset: The Euforyc Reset. One goal: one of its two Momence checkouts. The
@@ -37,19 +35,30 @@ const OPTIONS_ID = 'options';
  * a checkout, and nothing above the small print leads anywhere else. The
  * facts are in reset.ts.
  *
- * `server` is what the page's HTML was built with; the visitor's own clock
- * takes over as soon as the page is running. `clockShiftMs` is the preview
- * clock shift (preview-clock.ts): 0 in production.
+ * `server` is what the page's HTML was built with, for sign-up closing, and
+ * `earlyBirdServer` the same for the early bird (reset.ts); the visitor's own
+ * clock takes over as soon as the page is running. `clockShiftMs` is the
+ * preview clock shift (preview-clock.ts): 0 in production. `inside` is the
+ * studio's Momence reviews for "Inside Euforyc", read by the route file.
  */
 export default function ResetPage({
   server,
+  earlyBirdServer,
   clockShiftMs,
+  inside,
 }: {
   server: { phase: Phase; days: number };
+  earlyBirdServer: { phase: Phase; days: number };
   clockShiftMs: number;
+  inside: InsideReviews;
 }) {
   const { phase, days } = useOfferClock(RESET_ENDS_AT, clockShiftMs, server);
   const live = phase !== 'ended';
+
+  // The early bird, while it lasts: null when none is set or once it is over.
+  // With none set, its clock reads a time long past and says "ended".
+  const earlyBirdClock = useOfferClock(RESET_EARLY_BIRD_OFFER?.endsAt ?? 0, clockShiftMs, earlyBirdServer);
+  const earlyBird = earlyBirdClock.phase !== 'ended' ? RESET_EARLY_BIRD_OFFER : null;
 
   const heroButton = useRef<HTMLDivElement>(null);
   const barShown = useStickyBar(heroButton, live);
@@ -83,39 +92,22 @@ export default function ResetPage({
           <h1 className={`${styles.heroTitle} ${styles.heroTitleTall}`}>
             Not a resolution. <br />A <em>reset.</em>
           </h1>
-          <p className={styles.heroLine}>Six weeks. {RESET_PLACES} women. One start date.</p>
-          <p className={styles.heroStart}>Starts {RESET_START_DAY}</p>
+          <p className={styles.heroLine}>Six weeks. Your start date.</p>
+          <p className={styles.heroStart}>Starts from your first class</p>
           <div className={styles.heroCta} ref={heroButton}>
-            <PillLink href={`#${OPTIONS_ID}`} variant="cream" dot className="eu-btn--block">
-              Choose your Reset
+            <PillLink href={`#${RESET_OPTIONS_ID}`} variant="cream" dot className="eu-btn--block">
+              {RESET_CHOOSE_LABEL}
             </PillLink>
           </div>
         </div>
       </section>
 
-      <div className={styles.column}>
-        {/* 2. Three numbers */}
-        <ul className={styles.numbers}>
-          <li>
-            <b>{RESET_WEEKS}</b>
-            <span className="eu-cap">weeks</span>
-          </li>
-          <li>
-            <b>{RESET_PLACES}</b>
-            <span className="eu-cap">women</span>
-          </li>
-          <li>
-            <b>4 Jan</b>
-            <span className="eu-cap">starts Monday</span>
-          </li>
-        </ul>
-      </div>
-
-      {/* 3. The two options: The Reset first. Stacked on a phone, side by side from a tablet up. */}
-      <section id={OPTIONS_ID} className={styles.options} aria-labelledby="reset-options">
+      {/* 2. The two options: The Reset first. Stacked on a phone, side by side from a tablet up. */}
+      <section id={RESET_OPTIONS_ID} className={styles.options} aria-labelledby="reset-options">
         <h2 id="reset-options" className="eu-sr-only">
-          Choose your Reset
+          {RESET_CHOOSE_LABEL}
         </h2>
+        {earlyBird && <p className={styles.earlyBird}>{earlyBird.line}</p>}
         {RESET_OPTIONS.map((option) => {
           const plus = option.id === 'reset-plus';
           const places = placesLeftLabel(option.placesLeft);
@@ -132,7 +124,9 @@ export default function ResetPage({
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {RESET_NUTRITION_LINE && <p className={styles.optionNote}>{RESET_NUTRITION_LINE}</p>}
               <div className={styles.optionFoot}>
+                {earlyBird && <p className={styles.optionEarly}>{earlyBird.line}</p>}
                 {places && <p className={styles.optionPlaces}>{places}</p>}
                 {canBook(option) && (
                   <Checkout url={option.checkoutUrl} tracking={resetTracking(option, RESET_PATH)} variant={plus ? 'cream' : 'ink'} />
@@ -144,7 +138,7 @@ export default function ResetPage({
       </section>
 
       <div className={styles.column}>
-        {/* 4. The difference, in the studio's own words */}
+        {/* 3. The difference, in the studio's own words */}
         <section className={styles.section}>
           <h2 className={styles.heading}>
             What’s the <em>difference?</em>
@@ -156,19 +150,33 @@ export default function ResetPage({
           ))}
         </section>
 
-        {/* 5. The deadline */}
-        <Deadline
-          label={`Sign-up closes ${RESET_CLOSE_DAY}`}
-          phase={phase}
-          days={days}
-          endsAt={RESET_ENDS_AT}
-          shiftMs={clockShiftMs}
-          until="until sign-up for the Reset closes"
-        >
-          <p className={styles.deadlineNote}>
-            {RESET_PLACES} places. {RESET_PLACES_PER_OPTION} per option.
-          </p>
-        </Deadline>
+        {/* 4. The studio itself, and what clients say about it */}
+        <InsideEuforyc id="reset-inside" inside={inside} />
+
+        {/* 5. The deadline: the early bird's while it lasts, then sign-up closing */}
+        {earlyBird ? (
+          <Deadline
+            key="early-bird"
+            label="Early bird"
+            phase={earlyBirdClock.phase}
+            days={earlyBirdClock.days}
+            endsAt={earlyBird.endsAt}
+            shiftMs={clockShiftMs}
+            until="until the early bird ends"
+          >
+            <p className={styles.deadlineNote}>{earlyBird.line}.</p>
+          </Deadline>
+        ) : (
+          <Deadline
+            key="sign-up"
+            label={`Sign-up closes ${RESET_CLOSE_DAY}`}
+            phase={phase}
+            days={days}
+            endsAt={RESET_ENDS_AT}
+            shiftMs={clockShiftMs}
+            until="until sign-up for the Reset closes"
+          />
+        )}
 
         {/* 6. How it works */}
         <section className={styles.section}>

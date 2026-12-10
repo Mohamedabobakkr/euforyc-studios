@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import PillLink from '@/components/euforyc/PillLink';
 import IdentetiCredit from '@/components/IdentetiCredit';
+import NewYearFooterCta from '@/components/new-year/FooterCta';
 import { STUDIO } from '@/lib/site';
 import styles from './Footer.module.css';
 
@@ -62,9 +63,12 @@ const Footer = () => {
             <br />
             is <em>waiting</em>.
           </h2>
-          <PillLink href="/schedule" variant="cream" dot stretchMobile>
-            Book a class
-          </PillLink>
+          {/* On /seven and /reset, the page's own button while its offer is live */}
+          <NewYearFooterCta>
+            <PillLink href="/schedule" variant="cream" dot stretchMobile>
+              Book a class
+            </PillLink>
+          </NewYearFooterCta>
         </div>
 
         <div className={styles.cols}>
