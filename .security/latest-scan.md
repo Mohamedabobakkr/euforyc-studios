@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-13 19:23 UTC
+**Date:** 2026-12-14 03:23 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -18,7 +18,7 @@
 6. Image Hostnames: PASS — uses custom loader, no wildcard hostname
 7. No Hardcoded Secrets: PASS — no sk-, pk_live, or hardcoded passwords found in app/lib/components
 8. No localStorage Credentials: PASS — only euforyc_uid (anonymous visitor ID) stored in localStorage
-9. No Error Leaks: PASS — all API routes return generic error messages; internal details logged server-side only
+9. No Error Leaks: PASS — all API routes return generic error messages; details logged server-side only
 10. Safe Health Checks: PASS — no health check endpoints exist to leak config
 
 ## Fixes Applied
