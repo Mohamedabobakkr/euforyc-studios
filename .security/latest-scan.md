@@ -1,12 +1,12 @@
 # Security Scan Report
 
-**Date:** 2026-12-15 19:23 UTC
-**Status:** CLEAN
+**Date:** 2026-12-16 03:23 UTC
+**Status:** FIXES_APPLIED
 
 ## npm audit
 - Critical: 0
 - High: 0
-- Medium: 0
+- Medium: 0 (was 1, fixed)
 - Low: 0
 
 ## Code Security Checks
@@ -22,7 +22,7 @@
 10. Safe Health Checks: PASS — no health check endpoints exist to leak config
 
 ## Fixes Applied
-- None needed
+- d8463c3 fix(security): update semver to fix ReDoS vulnerability (GHSA-rfgr-cjwv-66j6) — upgraded semver 6.3.1→6.3.2 and 7.8.5→7.8.6 across eslint/babel/jest deps
 
 ## Manual Action Required
 - None
