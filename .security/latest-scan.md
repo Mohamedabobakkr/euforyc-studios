@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-17 19:23 UTC
+**Date:** 2026-12-18 03:23 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -18,7 +18,7 @@
 6. Image Hostnames: PASS — Uses custom image loader (`lib/imageLoader.ts`), no `hostname: '**'` wildcard
 7. No Hardcoded Secrets: PASS — No `sk-`, `pk_live`, or inline passwords found in `app/`, `lib/`, `components/`
 8. No localStorage Credentials: PASS — Only `euforyc_uid` (analytics UUID) stored in localStorage
-9. No Error Leaks: PASS — All API routes return generic messages; `err.message` in enquiry route used only for server-side logging; Momence `error.details` gated behind `NODE_ENV === 'development'`
+9. No Error Leaks: PASS — All API routes return generic messages; error details gated behind `NODE_ENV === 'development'`
 10. Safe Health Checks: PASS — No health check endpoints exist
 
 ## Fixes Applied
