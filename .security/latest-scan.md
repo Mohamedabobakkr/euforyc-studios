@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-20 19:23 UTC
+**Date:** 2026-12-21 03:23 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -10,16 +10,16 @@
 - Low: 0
 
 ## Code Security Checks
-1. SSRF Protection: PASS — `validateSquarePath()` blocks `..`, `//`, `\\`; enforces safe character regex; requires leading `/`
-2. API Auth: PASS — `/api/sips/orders` and `/api/sips/update-order` both call `authenticateBarista()` (HttpOnly HMAC-SHA256 session cookie)
-3. Webhook Signatures: PASS — HMAC-SHA256 verified with constant-time comparison; returns 500 when key missing (fail-closed)
-4. Input Validation: PASS — Order IDs validated with `^[a-zA-Z0-9_-]+$`; state transitions whitelisted
-5. Security Headers: PASS — HSTS (2-year, preload), CSP (strict directives), X-Frame-Options (SAMEORIGIN), X-Content-Type-Options (nosniff), Referrer-Policy, Permissions-Policy
-6. Image Hostnames: PASS — Uses custom image loader (`lib/imageLoader.ts`), no `hostname: '**'` wildcard
-7. No Hardcoded Secrets: PASS — No `sk-`, `pk_live`, or inline passwords found in `app/`, `lib/`, `components/`
-8. No localStorage Credentials: PASS — Only `euforyc_uid` (analytics UUID) stored in localStorage
-9. No Error Leaks: PASS — All API routes return generic messages; Momence `error.details` gated by `NODE_ENV === 'development'` only
-10. Safe Health Checks: PASS — No health check endpoints exist
+1. SSRF Protection: PASS — `validateSquarePath()` blocks `..`, `//`, `\\` and allowlists safe characters via regex
+2. API Auth: PASS — Both orders and update-order routes call `authenticateBarista()` and return 401 on failure
+3. Webhook Signatures: PASS — Fails closed when `SQUARE_WEBHOOK_SIGNATURE_KEY` missing (returns 500); uses HMAC-SHA256 with constant-time comparison
+4. Input Validation: PASS — Order IDs and fulfillment UIDs validated against `/^[a-zA-Z0-9_-]+$/`
+5. Security Headers: PASS — HSTS, CSP, X-Frame-Options, X-Content-Type-Options all present; `poweredByHeader: false`
+6. Image Hostnames: PASS — No `hostname: '**'` wildcard; uses custom image loader with no remotePatterns
+7. No Hardcoded Secrets: PASS — No `sk-`, `pk_live`, or hardcoded passwords found; `.env` files gitignored
+8. No localStorage Credentials: PASS — Only stores anonymous visitor UUID (`euforyc_uid`), no credentials
+9. No Error Leaks: PASS — `details` fields gated behind `NODE_ENV === 'development'`; production returns generic messages
+10. Safe Health Checks: PASS — No health/status/ping endpoints exposing internal config
 
 ## Fixes Applied
 - None needed
