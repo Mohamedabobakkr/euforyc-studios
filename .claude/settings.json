@@ -13,7 +13,6 @@
       "Bash(git push * +*)",
       "Bash(git * --hard*)",
       "Bash(git rebase *)",
-      "Bash(git merge *)",
       "Bash(git clean *)",
       "Bash(git checkout -- .)",
       "Bash(git checkout .)",
@@ -25,12 +24,13 @@
       "Bash(git branch --delete *)",
       "Bash(git tag -d *)",
       "Bash(git tag --delete *)",
-      "Bash(gh pr merge *)",
-      "Bash(gh api *merge*)",
       "Bash(gh repo delete *)",
       "Edit(/.claude/hooks/**)",
       "Edit(/.claude/settings*.json)",
-      "Edit(/tools/check.sh)"
+      "Edit(/tools/check.sh)",
+      "Bash(gh pr merge *--admin*)",
+      "Bash(gh pr merge *--delete-branch*)",
+      "Bash(gh pr merge * -d*)"
     ]
   },
   "hooks": {
