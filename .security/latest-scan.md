@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-24 11:23 UTC
+**Date:** 2026-12-24 19:23 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -10,16 +10,16 @@
 - Low: 0
 
 ## Code Security Checks
-1. SSRF Protection: PASS — `validateSquarePath()` in lib/square.ts blocks `..`, `//`, `\\`, and enforces a safe-character regex on the path portion
-2. API Auth: PASS — both app/api/sips/orders/route.ts and app/api/sips/update-order/route.ts call `authenticateBarista()` (HMAC-signed HttpOnly session cookie derived from BARISTA_PASSWORD)
-3. Webhook Signatures: PASS — app/api/sips/webhook/route.ts verifies HMAC-SHA256 signature and returns 500 (fail-closed) when SQUARE_WEBHOOK_SIGNATURE_KEY is missing
-4. Input Validation: PASS — orderId and fulfillmentUid are regex-validated (`/^[a-zA-Z0-9_-]+$/`); state transitions are whitelisted; create-order validates items, lengths, and pickup time
-5. Security Headers: PASS — HSTS (2-year, includeSubDomains, preload), CSP with tight directives, X-Frame-Options SAMEORIGIN, X-Content-Type-Options nosniff, Permissions-Policy, Referrer-Policy all set in next.config.js
-6. Image Hostnames: PASS — no `hostname: '**'` wildcard; images use a custom loader with pre-built static files
-7. No Hardcoded Secrets: PASS — all production secrets come from env vars
-8. No localStorage Credentials: PASS — localStorage stores only an anonymous `euforyc_uid` (random UUID for analytics); no passwords, tokens, or session data
-9. No Error Leaks: PASS — API routes return generic messages to clients; internal error details logged server-side only
-10. Safe Health Checks: PASS — no health check endpoints exist; no internal config is exposed via any route
+1. SSRF Protection: PASS — `validateSquarePath()` blocks `..`, `//`, `\\`; enforces safe-character regex; base URL hardcoded to Square API
+2. API Auth: PASS — `/orders` and `/update-order` both validate HttpOnly session via `authenticateBarista()` (HMAC-signed cookie)
+3. Webhook Signatures: PASS — HMAC-SHA256 verified with constant-time comparison; fails closed (500) when key missing
+4. Input Validation: PASS — orderId/fulfillmentUid regex-validated; create-order caps lengths and item count; state transitions whitelisted
+5. Security Headers: PASS — HSTS (2-year, preload), CSP, X-Frame-Options SAMEORIGIN, X-Content-Type-Options nosniff, Permissions-Policy, Referrer-Policy; poweredByHeader disabled
+6. Image Hostnames: PASS — custom loader with pre-built static files; no `remotePatterns` or `hostname: '**'` wildcard
+7. No Hardcoded Secrets: PASS — all production secrets from env vars; only fake test passwords in `__tests__/flash-sale.test.ts`
+8. No localStorage Credentials: PASS — no localStorage usage for passwords, tokens, or secrets
+9. No Error Leaks: PASS — all API routes return generic messages; Momence `details` gated behind `NODE_ENV === 'development'`; no stack traces exposed
+10. Safe Health Checks: PASS — no health check endpoints exist; no internal config exposed
 
 ## Fixes Applied
 - None needed
