@@ -50,3 +50,6 @@ app/(sips)/sips/deliveroo-menu/
 
 # pre-sized photos, made at build time by tools/static-images.mjs
 public/static/img/
+
+# personal Claude Code settings
+.claude/settings.local.json
