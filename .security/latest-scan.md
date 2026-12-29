@@ -1,6 +1,6 @@
 # Security Scan Report
 
-**Date:** 2026-12-29 11:23 UTC
+**Date:** 2026-12-29 19:23 UTC
 **Status:** CLEAN
 
 ## npm audit
@@ -18,7 +18,7 @@
 6. Image Hostnames: PASS — uses custom loader (lib/imageLoader.ts), no hostname wildcard `**` in next.config.js
 7. No Hardcoded Secrets: PASS — no sk-, pk_live, or hardcoded passwords found in app/, lib/, or components/
 8. No localStorage Credentials: PASS — only stores a random anonymous UID (euforyc_uid), no passwords/tokens/secrets
-9. No Error Leaks: PASS — all API routes return generic error messages to clients; error.message used only in server-side console.error logs
+9. No Error Leaks: PASS — all API routes return generic error messages to clients; error.message used only in server-side console.error logs; momence error.details gated behind NODE_ENV=development
 10. Safe Health Checks: PASS — no health/status endpoints; flash/state returns only phase and a boolean `ready` flag, never env var names or values
 
 ## Fixes Applied
