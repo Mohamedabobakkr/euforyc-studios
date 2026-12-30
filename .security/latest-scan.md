@@ -1,12 +1,12 @@
 # Security Scan Report
 
-**Date:** 2026-12-30 03:23 UTC
-**Status:** FIXES_APPLIED
+**Date:** 2026-12-30 11:23 UTC
+**Status:** CLEAN
 
 ## npm audit
 - Critical: 0
 - High: 0
-- Medium: 0 (was 1 — fixed)
+- Medium: 0
 - Low: 0
 
 ## Code Security Checks
@@ -17,12 +17,12 @@
 5. Security Headers: PASS — HSTS (2yr, preload), CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy all set
 6. Image Hostnames: PASS — custom loader, no hostname wildcard configured
 7. No Hardcoded Secrets: PASS — no sk-, pk_live, or hardcoded passwords found in app/, lib/, components/
-8. No localStorage Credentials: PASS — localStorage stores only euforyc_uid (anonymous random ID)
-9. No Error Leaks: PASS — API routes return generic error messages; details logged server-side only
+8. No localStorage Credentials: PASS — no sensitive data in localStorage
+9. No Error Leaks: PASS — API routes return generic error messages; error.message/details logged server-side only (enquiry route reason never returned to client; momence details gated behind NODE_ENV=development)
 10. Safe Health Checks: PASS — no health check endpoint exists to expose config
 
 ## Fixes Applied
-- 3577db0 fix(security): upgrade minimatch override to ^11.0.25 (CVE fix) — resolved 1 moderate vulnerability in minimatch 11.0.0-11.0.24
+- None needed
 
 ## Manual Action Required
-- Build fails in CI due to missing MOMENCE_API_TOKEN env var — this is an environment configuration issue, not a security vulnerability. Ensure the token is set in Vercel/deployment environment.
+- None
